@@ -92,6 +92,10 @@ impl<'de> Deserialize<'de> for Codec {
             }
         }
 
-        deserializer.deserialize_any(CodecVisitor)
+        if deserializer.is_human_readable() {
+            deserializer.deserialize_str(CodecVisitor)
+        } else {
+            deserializer.deserialize_bytes(CodecVisitor)
+        }
     }
 }
