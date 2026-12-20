@@ -326,5 +326,6 @@ pub mod prelude {
     pub use super::{codec::*, error::*, types::*};
 
     // re-exports
+    #[cfg(feature = "multiformats")]
     pub use multi_trait::{EncodeInto, TryDecodeFrom};
 }

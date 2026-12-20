@@ -22,13 +22,15 @@
 // multicodec table and should not be hand-edited.
 #![allow(clippy::unreadable_literal)]
 use crate::Error;
-#[cfg(not(feature = "std"))]
+#[cfg(all(not(feature = "std"), feature = "multiformats"))]
 use alloc::vec::Vec;
 use core::{
     fmt,
     hash::{Hash, Hasher},
 };
-use multi_trait::{EncodeInto, Null, TryDecodeFrom};
+use multi_trait::Null;
+#[cfg(feature = "multiformats")]
+use multi_trait::{EncodeInto, TryDecodeFrom};
 
 macro_rules! build_codec_enum {
     {$( $val:expr => ( $(#[$vattr:meta])* $i:ident, $s:expr), )*} => {
@@ -109,6 +111,7 @@ macro_rules! build_codec_enum {
         }
 
         /// Serialize a Codec as a unsigned varint in a `Vec<u8>`
+        #[cfg(feature = "multiformats")]
         impl From<Codec> for Vec<u8> {
             fn from(codec: Codec) -> Vec<u8> {
                 let v: u64 = codec.into();
@@ -128,6 +131,7 @@ macro_rules! build_codec_enum {
         /// stream that may contain trailing data should use
         /// [`TryDecodeFrom`] (via [`Codec::try_decode_from`]) instead, which
         /// returns both the codec and the remaining slice.
+        #[cfg(feature = "multiformats")]
         impl<'a> TryFrom<&'a [u8]> for Codec {
             type Error = Error;
 
@@ -145,6 +149,7 @@ macro_rules! build_codec_enum {
 
         /// Try to deserialized a Codec from an unsigned varint byte slice and
         /// also return the position in the byte slice after the value
+        #[cfg(feature = "multiformats")]
         impl<'a> TryDecodeFrom<'a> for Codec {
             type Error = Error;
 
@@ -317,6 +322,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "multiformats")]
     fn test_encode_into() {
         let v: Vec<u8> = Codec::Ed25519Pub.into();
         assert_eq!(vec![0xED, 0x01], v);
@@ -342,11 +348,11 @@ mod tests {
         Codec::try_from("move-zig").unwrap();
     }
 
-    // ------------------------------------------------------------------
-    // M6: TryFrom<&[u8]> rejects trailing bytes
-    // ------------------------------------------------------------------
+    // `TryFrom<&[u8]>` must reject trailing bytes after the codec varint,
+    // while `TryDecodeFrom` keeps returning the remaining slice.
 
     #[test]
+    #[cfg(feature = "multiformats")]
     fn test_try_from_bytes_no_trailing_ok() {
         // A single-varint buffer with no trailing bytes is accepted.
         let encoded: Vec<u8> = Codec::Sha2256.into();
@@ -355,6 +361,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "multiformats")]
     fn test_try_from_bytes_trailing_rejected() {
         // A varint followed by extra bytes must be rejected with
         // TrailingData rather than silently discarding the remainder.
@@ -374,6 +381,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "multiformats")]
     fn test_try_from_bytes_trailing_single_byte_rejected() {
         // Even a single trailing byte is rejected.
         let mut encoded: Vec<u8> = Codec::Identity.into();
@@ -387,6 +395,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(feature = "multiformats")]
     fn test_try_decode_from_still_returns_trailing() {
         // The TryDecodeFrom impl is unaffected: it returns the remaining
         // slice so callers can continue parsing a stream.
