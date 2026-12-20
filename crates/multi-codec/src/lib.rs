@@ -306,6 +306,34 @@ pub mod codec;
 pub use codec::Codec;
 pub use codec::Tag;
 
+/// The sealed VBARE form of the code
+///
+/// Present only with the `vbare` feature. The two wire forms are additive: a
+/// build with the `multiformats` and `vbare` features has both forms.
+///
+/// ```
+/// use multi_codec::{
+///     vbare::{CodecVersioned, SCHEMA_VERSION, Versioned},
+///     Codec,
+/// };
+///
+/// let codec = Codec::try_from("sha2-512")?;
+///
+/// // A sealed message is the schema version as a little-endian `u16`, then
+/// // the BARE `uint` varint of the code
+/// assert_eq!(codec.seal(), vec![0x01, 0x00, 0x13]);
+/// assert_eq!(Codec::open(&codec.seal())?, codec);
+///
+/// // The envelope of the wire crate gives the same bytes
+/// assert_eq!(
+///     CodecVersioned::seal_to_vec(&u64::from(codec), SCHEMA_VERSION)?,
+///     codec.seal()
+/// );
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+#[cfg(feature = "vbare")]
+pub mod vbare;
+
 /// Type-safe wrappers for codec identifiers
 pub mod types;
 pub use types::{CodecCode, CodecName};

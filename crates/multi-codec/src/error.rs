@@ -175,6 +175,29 @@ pub enum Error {
         /// The number of bytes remaining in the input after the varint
         remaining: usize,
     },
+
+    /// The sealed VBARE form does not decode
+    ///
+    /// Present only with the `vbare` feature. [`Codec::open`] returns this
+    /// error when the sealed bytes break the framing rules: a truncated
+    /// input, trailing bytes, a varint that is not in its shortest form, a
+    /// varint above 64 bits, or an unsupported schema version. An unknown
+    /// code behind a well-formed envelope is `InvalidValue`.
+    ///
+    /// [`Codec::open`]: crate::Codec::open
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use multi_codec::{Codec, Error};
+    ///
+    /// // A sealed message starts with the two-byte schema version header
+    /// let result = Codec::open(&[0x13]);
+    /// assert!(matches!(result, Err(Error::Wire(_))));
+    /// ```
+    #[cfg(feature = "vbare")]
+    #[error(transparent)]
+    Wire(#[from] multi_codec_wire::WireError),
 }
 
 impl Error {
@@ -250,6 +273,8 @@ impl Error {
             Self::InvalidValue { .. } => "InvalidValue",
             Self::NegativeValue { .. } => "NegativeValue",
             Self::TrailingData { .. } => "TrailingData",
+            #[cfg(feature = "vbare")]
+            Self::Wire(_) => "Wire",
         }
     }
 
@@ -278,6 +303,8 @@ impl Error {
                 consumed,
                 remaining,
             } => format!("Trailing data: {consumed} consumed, {remaining} remaining"),
+            #[cfg(feature = "vbare")]
+            Self::Wire(e) => format!("VBARE wire error: {e}"),
         }
     }
 }

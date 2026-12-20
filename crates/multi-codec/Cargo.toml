@@ -20,6 +20,10 @@ default = ["std", "serde", "multiformats"]
 multiformats = []
 std = ["thiserror/std", "serde?/std", "multi-trait/std"]
 serde = ["dep:serde", "multiformats"]
+# Selects the sealed VBARE wire form: `Codec::seal` and `Codec::open` through
+# the `multi-codec-wire` crate. The two forms are additive: a build with the
+# `multiformats` and `vbare` features has both forms.
+vbare = ["dep:multi-codec-wire", "dep:vbare"]
 # Feature names required by the shared family CI workflow test step. No code
 # in this crate gates on these yet.
 deprecated = []
@@ -30,6 +34,8 @@ wasm = []
 multi-trait = { version = "1.1", default-features = false }
 thiserror = { version = "2.0", default-features = false }
 serde = { version = "1.0", default-features = false, optional = true, features = ["serde_derive"] }
+multi-codec-wire = { path = "../multi-codec-wire", version = "0.1", optional = true }
+vbare = { version = "0.2", optional = true }
 
 [dev-dependencies]
 ciborium = "0.2"
@@ -72,6 +78,11 @@ required-features = ["multiformats"]
 name = "security_tests"
 path = "tests/security_tests.rs"
 required-features = ["multiformats"]
+
+[[test]]
+name = "vbare_tests"
+path = "tests/vbare_tests.rs"
+required-features = ["vbare"]
 
 [build-dependencies]
 convert_case = "0.12"
