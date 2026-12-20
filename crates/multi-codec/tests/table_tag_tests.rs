@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: MIT or Apache-2.0
+//! Tests for the tag column of the multicodec table: each `table.csv` row
+//! keeps its tag in the generated `Tag` enum, and each new sigil row decodes
+//! from its code and its name.
+
+use multi_codec::{Codec, Tag};
+
+const TABLE_TEXT: &str = include_str!("../table.csv");
+
+/// One `(name, tag, code)` triple per `table.csv` data row, in file order.
+/// Each row has five columns, so a five-way split reads the columns even when
+/// the description contains a comma.
+fn table_rows() -> Vec<(&'static str, &'static str, u64)> {
+    TABLE_TEXT
+        .lines()
+        .skip(1)
+        .filter(|line| !line.trim().is_empty())
+        .map(|line| {
+            let mut fields = line.splitn(5, ',');
+            (
+                fields.next().expect("name column"),
+                fields.next().expect("tag column").trim(),
+                fields.next().expect("code column").trim(),
+            )
+        })
+        .map(|(name, tag, code)| {
+            (
+                name.trim(),
+                tag,
+                u64::from_str_radix(code.trim_start_matches("0x"), 16)
+                    .expect("code column parses as hex"),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn table_row_count_matches_the_table() {
+    // 886 documented rows before this change, plus the 16 sigil rows.
+    assert_eq!(table_rows().len(), 902);
+    // The first row stays the default so appended rows never change `Default`.
+    assert_eq!(Codec::try_from("identity").ok(), Some(Codec::default()));
+}
+
+#[test]
+fn every_row_decodes_from_code_and_name() {
+    for (name, tag, code) in table_rows() {
+        let codec = Codec::try_from(name).unwrap_or_else(|e| panic!("name {name}: {e}"));
+        let codec_by_code =
+            Codec::try_from(code).unwrap_or_else(|e| panic!("code 0x{code:x}: {e}"));
+        assert_eq!(codec, codec_by_code);
+        assert_eq!(codec.code(), code);
+        assert_eq!(codec.as_str(), name);
+        assert_eq!(codec.tag().name(), tag, "tag of {name}");
+    }
+}
+
+#[test]
+fn every_multihash_row_carries_the_multihash_tag() {
+    let checked = table_rows()
+        .into_iter()
+        .filter(|(_, tag, _)| *tag == "multihash")
+        .map(|(name, _, _)| {
+            let codec = Codec::try_from(name).expect("known name");
+            assert!(matches!(codec.tag(), Tag::Multihash));
+        })
+        .count();
+    assert!(checked > 0, "the table has multihash rows");
+}
+
+#[test]
+fn new_sigil_rows_decode_from_their_code_and_name() {
+    // (name, code, tag): the hybrid encapsulation keys, the key establishment
+    // algorithms, and the proof-of-possession generators of the tectonic
+    // sigil plans.
+    const NEW_ROWS: &[(&str, u64, Tag)] = &[
+        ("p256-mlkem768-pub", 0x12_33, Tag::Key),
+        ("p384-mlkem1024-pub", 0x12_40, Tag::Key),
+        ("ml-dsa-87-pop", 0xd0_4010, Tag::Pop),
+        ("slh-dsa-sha2-256s-pop", 0xd0_4011, Tag::Pop),
+        ("slh-dsa-sha2-256f-pop", 0xd0_4012, Tag::Pop),
+        ("slh-dsa-shake256s-pop", 0xd0_4013, Tag::Pop),
+        ("slh-dsa-shake256f-pop", 0xd0_4014, Tag::Pop),
+        ("xmss-sha2-10-256-pop", 0xd0_4015, Tag::Pop),
+        ("xmss-sha2-16-256-pop", 0xd0_4016, Tag::Pop),
+        ("xmss-sha2-20-256-pop", 0xd0_4017, Tag::Pop),
+        ("mock-kem-pop", 0xd0_4018, Tag::Pop),
+        ("mlkem-768", 0xd0_4020, Tag::Kem),
+        ("mlkem-1024", 0xd0_4021, Tag::Kem),
+        ("x25519-mlkem768", 0xd0_4022, Tag::Kem),
+        ("p256-mlkem768", 0xd0_4023, Tag::Kem),
+        ("p384-mlkem1024", 0xd0_4024, Tag::Kem),
+    ];
+
+    for &(name, code, tag) in NEW_ROWS {
+        let codec = Codec::try_from(code).unwrap_or_else(|e| panic!("code 0x{code:x}: {e}"));
+        assert_eq!(codec, Codec::try_from(name).expect("known name"));
+        assert_eq!(codec.tag(), tag);
+    }
+}
+
+#[test]
+fn tag_names_and_display_match_the_table_text() {
+    assert_eq!(Tag::Multihash.name(), "multihash");
+    assert_eq!(Tag::Key.to_string(), "key");
+    assert_eq!(Tag::Kem.to_string(), "kem");
+    assert_eq!(Tag::Pop.to_string(), "pop");
+    assert_eq!(Tag::Multiformat.name(), "multiformat");
+}

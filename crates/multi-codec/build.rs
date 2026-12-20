@@ -1,17 +1,22 @@
 // SPDX-License-Identifier: MIT or Apache-2.0
 //! Build script for multi-codec
 //!
-//! Generates the Codec enum from the multicodec table CSV file.
+//! Generates the `Codec` enum, its conversions, and the `Tag` enum from the
+//! multicodec table CSV file.
 
 use convert_case::{Case, Converter};
 use serde_derive::Deserialize;
-use std::{collections::HashSet, fs::File, io::Write, path::PathBuf};
+use std::{
+    collections::{BTreeSet, HashSet},
+    fs::File,
+    io::Write,
+    path::PathBuf,
+};
 
 #[derive(Debug, Deserialize)]
 struct Record {
     name: String,
-    #[serde(rename = "tag")]
-    _tag: String,
+    tag: String,
     code: String,
     #[serde(rename = "status")]
     _status: String,
@@ -41,12 +46,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut rdr = csv::Reader::from_reader(inf);
     let conv = Converter::new().to_case(Case::Pascal);
 
-    // Track seen codes and names to detect duplicates
+    // Read and validate every row, then generate the output from the table
+    // snapshot: the `Tag` enum needs the distinct tag column values of the
+    // whole table.
     let mut seen_codes = HashSet::new();
     let mut seen_names = HashSet::new();
-    let mut record_count = 0;
-
-    writeln!(f, "build_codec_enum! {{")?;
+    let mut tags = BTreeSet::new();
+    let mut records = Vec::new();
 
     for (row_num, row) in rdr.deserialize().enumerate() {
         let rec: Record =
@@ -60,6 +66,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
         if rec.name.is_empty() {
             return Err(format!("Empty name at row {}", row_num + 2).into());
+        }
+
+        if rec.tag.trim().is_empty() {
+            return Err(format!("Empty tag at row {}", row_num + 2).into());
         }
 
         // Check for duplicates — duplicate codes/names produce ambiguous enum
@@ -85,8 +95,89 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .into());
         }
 
-        // Generate enum variant
-        let variant_name = conv.convert(&rec.name);
+        tags.insert(rec.tag.trim().to_string());
+        records.push((code_str.to_string(), rec.name, rec.tag.trim().to_string()));
+    }
+
+    if records.is_empty() {
+        return Err("No records found in table.csv!".into());
+    }
+
+    write_tag_enum(&mut f, &tags, &conv)?;
+    write_codec_table(&mut f, &records, &conv)?;
+
+    // Flush to ensure all data is written
+    f.flush()?;
+
+    Ok(())
+}
+
+/// Emit the `Tag` enum with one variant per distinct tag column value, a
+/// `Display` that writes the tag text, and `name()` for the exact table text.
+fn write_tag_enum<W: Write>(
+    f: &mut W,
+    tags: &BTreeSet<String>,
+    conv: &Converter,
+) -> Result<(), Box<dyn std::error::Error>> {
+    writeln!(f, "/// Tags of the multicodec table rows")?;
+    writeln!(f, "///")?;
+    writeln!(
+        f,
+        "/// One variant holds one distinct tag value of the tag column of"
+    )?;
+    writeln!(
+        f,
+        "/// `table.csv`. The enum is `#[non_exhaustive]` because a future table"
+    )?;
+    writeln!(f, "/// update can add a new tag value.")?;
+    writeln!(f, "#[non_exhaustive]")?;
+    writeln!(
+        f,
+        "#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]"
+    )?;
+    writeln!(f, "pub enum Tag {{")?;
+    for tag in tags {
+        writeln!(f, "    {},", conv.convert(tag))?;
+    }
+    writeln!(f, "}}")?;
+
+    writeln!(f)?;
+    writeln!(f, "impl fmt::Display for Tag {{")?;
+    writeln!(
+        f,
+        "    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {{"
+    )?;
+    writeln!(f, "        write!(f, \"{{}}\", self.name())")?;
+    writeln!(f, "    }}")?;
+    writeln!(f, "}}")?;
+
+    writeln!(f)?;
+    writeln!(f, "impl Tag {{")?;
+    writeln!(f, "    /// The tag text exactly as it appears in the table")?;
+    writeln!(f, "    #[inline]")?;
+    writeln!(f, "    #[must_use]")?;
+    writeln!(f, "    pub const fn name(&self) -> &'static str {{")?;
+    writeln!(f, "        match self {{")?;
+    for tag in tags {
+        writeln!(f, "            Self::{} => \"{}\",", conv.convert(tag), tag)?;
+    }
+    writeln!(f, "        }}")?;
+    writeln!(f, "    }}")?;
+    writeln!(f, "}}")?;
+
+    Ok(())
+}
+
+/// Emit the `build_codec_enum!` invocation with one row per table record. Each
+/// row carries the code, the variant, the canonical name, and the tag.
+fn write_codec_table<W: Write>(
+    f: &mut W,
+    records: &[(String, String, String)],
+    conv: &Converter,
+) -> Result<(), Box<dyn std::error::Error>> {
+    writeln!(f, "build_codec_enum! {{")?;
+
+    for (code_str, name, tag) in records {
         // Classic McEliece key material is deprecated. Key-recovery attacks now
         // solve the TII McEliece challenges, so every McEliece variant carries a
         // deprecation attribute; uses emit a compiler warning. The variants stay
@@ -94,31 +185,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // See https://github.com/mjosaarinen/tii-solved for the recovered keys.
         // The attribute precedes the variant name inside the tuple so the
         // macro's `expr` fragment stays unambiguous.
-        if rec.name.contains("mceliece") {
+        let variant_name = conv.convert(name);
+        let tag_variant = conv.convert(tag);
+        if name.contains("mceliece") {
             writeln!(
                 f,
-                "\t{} => (#[deprecated(since = \"1.5.0\", note = \"Classic McEliece key recovery attacks: see https://github.com/mjosaarinen/tii-solved\")] {}, \"{}\"),",
-                code_str, variant_name, rec.name
+                "\t{code_str} => (#[deprecated(since = \"1.5.0\", note = \"Classic McEliece key recovery attacks: see https://github.com/mjosaarinen/tii-solved\")] {variant_name}, \"{name}\", Tag::{tag_variant}),"
             )?;
         } else {
-            writeln!(f, "\t{} => ({}, \"{}\"),", code_str, variant_name, rec.name)?;
+            writeln!(
+                f,
+                "\t{code_str} => ({variant_name}, \"{name}\", Tag::{tag_variant}),"
+            )?;
         }
-
-        record_count += 1;
     }
 
     writeln!(f, "}}")?;
-
-    // Flush to ensure all data is written
-    f.flush()?;
-
-    // Informational: Generated codec variants (removed warning output for cleaner builds)
-    // Use RUST_LOG=debug or --verbose to see build script output if needed
-    // eprintln!("Generated {} codec variants from table.csv", record_count);
-
-    if record_count == 0 {
-        return Err("No records found in table.csv!".into());
-    }
 
     Ok(())
 }

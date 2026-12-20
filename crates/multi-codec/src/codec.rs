@@ -33,7 +33,7 @@ use multi_trait::Null;
 use multi_trait::{EncodeInto, TryDecodeFrom};
 
 macro_rules! build_codec_enum {
-    {$( $val:expr => ( $(#[$vattr:meta])* $i:ident, $s:expr), )*} => {
+    {$( $val:expr => ( $(#[$vattr:meta])* $i:ident, $s:expr, $t:expr), )*} => {
 
         /// Codecs from the multicodec table
         #[allow(non_camel_case_types)]
@@ -262,6 +262,22 @@ macro_rules! build_codec_enum {
             #[must_use]
             pub fn as_str(&self) -> &str {
                 (*self).into()
+            }
+
+            /// Get the multicodec table tag of the codec: the tag column value
+            /// of its `table.csv` row, for example `Tag::Multihash`. The table
+            /// groups the rows under one tag so callers can select or reject a
+            /// whole class of codecs.
+            // The match arms render the tag of each row; same-tag rows repeat
+            // the arm body by design, and the arms construct the deprecated
+            // McEliece variants so their table rows keep working.
+            #[allow(deprecated, clippy::match_same_arms)]
+            #[inline]
+            #[must_use]
+            pub const fn tag(&self) -> Tag {
+                match self {
+                    $( Codec::$i => $t, )*
+                }
             }
         }
     }

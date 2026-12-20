@@ -304,6 +304,7 @@ pub use error::Error;
 /// Codec enum definition from the table
 pub mod codec;
 pub use codec::Codec;
+pub use codec::Tag;
 
 /// Type-safe wrappers for codec identifiers
 pub mod types;
