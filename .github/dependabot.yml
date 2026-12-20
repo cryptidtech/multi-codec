@@ -1,8 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: "cargo"
-    # Scan the workspace root; cargo sub-crates are reachable via
-    # [workspace] members and will be included in the Cargo.lock.
+    # Scan the crate at the repository root.
     directory: "/"
     schedule:
       interval: "weekly"

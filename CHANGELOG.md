@@ -9,7 +9,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
-- BREAKING. The `multi-codec-wire` crate is gone. Its code is back in `multi-codec`, and every wire form now lives in the `serde` module: `serde::multiformats` holds the unsigned varint form and `serde::vbare` holds the sealed VBARE form. The VBARE schemas moved to `crates/multi-codec/schemas/vbare`, and the build script of `multi-codec` compiles them when the `vbare` feature is on.
+- The repository is a single crate again. The crate moved from `crates/multi-codec` to the repository root, and the workspace lint table moved into the crate's `[lints]` table.
+- BREAKING. The `multi-codec-wire` crate is gone. Its code is back in `multi-codec`, and every wire form now lives in the `serde` module: `serde::multiformats` holds the unsigned varint form and `serde::vbare` holds the sealed VBARE form. The VBARE schemas moved to `schemas/vbare`, and the build script of `multi-codec` compiles them when the `vbare` feature is on.
 - BREAKING. The `multi_codec::vbare` module moved to `multi_codec::serde::vbare`. It still carries `CodecVersioned`, `SCHEMA_VERSION`, `Versioned`, `WireError`, `codec_v1`, and the `generated` module. `Error::Wire` now wraps `multi_codec::serde::vbare::WireError`.
 - BREAKING. The serde traits of `Codec` take exactly one wire form. A build with `serde` and neither or both of `multiformats` and `vbare` is a compile error. In binary formats, `Codec` serializes as the bytes of that form: the varint with `multiformats`, the sealed message with `vbare`. Human-readable formats keep the codec name. To use serde over the VBARE form, turn off the default features: `default-features = false, features = ["std", "serde", "vbare"]`. Without `serde`, one build can still carry both forms.
 - BREAKING. The `serde` feature no longer implies `multiformats`.

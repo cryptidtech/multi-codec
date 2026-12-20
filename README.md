@@ -15,7 +15,7 @@ Rust implementation of the [multicodec](https://github.com/multiformats/multicod
 
 Multicodec is a self-describing multiformat. It identifies protocols, encodings, cryptographic algorithms, and other systems. Each codec has a unique numeric identifier (code), a human-readable name, and a canonical string representation.
 
-The repository is a Cargo workspace. The crate lives in `crates/multi-codec`. Its `serde` module holds the two wire forms: `serde::multiformats` (the unsigned varint) and `serde::vbare` (the sealed, versioned VBARE message). The VBARE schemas live in `crates/multi-codec/schemas/vbare`.
+The repository is a single Cargo crate. Its `serde` module holds the two wire forms: `serde::multiformats` (the unsigned varint) and `serde::vbare` (the sealed, versioned VBARE message). The VBARE schemas live in `schemas/vbare`.
 
 This crate provides the `Codec` enum with 570+ variants. The variants represent all standardized multicodec identifiers from the official specification. A build script generates the enum and its conversions from `table.csv`. The crate keeps `table.csv` in sync with the [official multicodec table](https://github.com/multiformats/multicodec/blob/master/table.csv).
 
@@ -308,7 +308,7 @@ cargo run --example uvi -- -d ac02
 
 ## Testing
 
-The workspace runs unit, integration, property-based, security, schema-layout, cross-form, serde, and doc-test suites. The serde traits take one wire form, so the crate does not build with `--all-features`. Each feature set runs its own tests:
+The crate runs unit, integration, property-based, security, schema-layout, cross-form, serde, and doc-test suites. The serde traits take one wire form, so the crate does not build with `--all-features`. Each feature set runs its own tests:
 
 ```bash
 # The multiformats build: both serde passes of the varint form
@@ -346,7 +346,7 @@ cargo clippy --all-targets --no-default-features --features std,multiformats,vba
 
 ## Updating the Codec Table
 
-A build script generates the codec enum from `table.csv` at the crate root of the member, `crates/multi-codec`. The build script `build.rs` parses the CSV. It checks that all codes, names, and tags are unique. It emits `table_gen.rs` into Cargo's build output directory (`$OUT_DIR`), which `src/codec.rs` includes. Generating into `$OUT_DIR` keeps the crate source tree writable-agnostic so it also builds on read-only checkouts such as docs.rs.
+A build script generates the codec enum from `table.csv` at the crate root. The build script `build.rs` parses the CSV. It checks that all codes, names, and tags are unique. It emits `table_gen.rs` into Cargo's build output directory (`$OUT_DIR`), which `src/codec.rs` includes. Generating into `$OUT_DIR` keeps the crate source tree writable-agnostic so it also builds on read-only checkouts such as docs.rs.
 
 To update the table:
 
