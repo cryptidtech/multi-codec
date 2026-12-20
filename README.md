@@ -15,7 +15,7 @@ Rust implementation of the [multicodec](https://github.com/multiformats/multicod
 
 Multicodec is a self-describing multiformat. It identifies protocols, encodings, cryptographic algorithms, and other systems. Each codec has a unique numeric identifier (code), a human-readable name, and a canonical string representation.
 
-The repository is a Cargo workspace. The crate lives in `crates/multi-codec`. The new wire crate `crates/multi-codec-wire` carries the schemas and the sealed, versioned form of the VBARE wire. The `multi-codec-tests` crate carries the cross-form tests.
+The repository is a single Cargo crate. Its `serde` module holds the two wire forms: `serde::multiformats` (the unsigned varint) and `serde::vbare` (the sealed, versioned VBARE message). The VBARE schemas live in `schemas/vbare`.
 
 This crate provides the `Codec` enum with 570+ variants. The variants represent all standardized multicodec identifiers from the official specification. A build script generates the enum and its conversions from `table.csv`. The crate keeps `table.csv` in sync with the [official multicodec table](https://github.com/multiformats/multicodec/blob/master/table.csv).
 
@@ -45,10 +45,10 @@ This crate provides the `Codec` enum with 570+ variants. The variants represent 
 
 | Feature | Default | Meaning |
 |---|---|---|
-| `multiformats` | on | The varint wire form: `EncodeInto`, `TryDecodeFrom`, and the byte conversions through `multi-trait`. |
-| `serde` | on | Serde serialization and deserialization. Implies `multiformats`. |
+| `multiformats` | on | The varint wire form in `serde::multiformats`: the `multi-trait` impls of `Codec` (`EncodeInto`, `TryDecodeFrom`, `Null`) and the byte conversions. |
+| `serde` | on | The serde traits of `Codec`. Needs exactly one of `multiformats` and `vbare`. |
 | `std` | on | The standard library build. Turn it off for `no_std` with `alloc`. |
-| `vbare` | off | The sealed VBARE wire form through the `multi-codec-wire` crate: `Codec::seal` and `Codec::open`. |
+| `vbare` | off | The sealed VBARE wire form in `serde::vbare`: `Codec::seal` and `Codec::open`. Needs `std`. |
 | `deprecated`, `legacy_chacha20_fallback`, `wasm` | off | Alias feature names that the shared family CI workflow turns on. No code gates on them. |
 
 Other properties:
@@ -66,30 +66,37 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-multi-codec = "3.0"
+multi-codec = "4.0"
 ```
 
 A default build carries the varint form and serde. For `no_std` environments, disable the default features and keep `multiformats`:
 
 ```toml
 [dependencies]
-multi-codec = { version = "3.0", default-features = false, features = ["multiformats"] }
+multi-codec = { version = "4.0", default-features = false, features = ["multiformats"] }
 ```
 
-A build with `default-features = false` gives the `Codec` enum with its names and codes. The varint byte conversions need the `multiformats` feature. This is new in 3.0: `default-features = false` users must turn `multiformats` on.
+A build with `default-features = false` gives the `Codec` enum with its names and codes, and no wire form.
 
-To use serde under `no_std`, enable only the `serde` feature:
+To use serde under `no_std`, enable `serde` together with `multiformats`:
 
 ```toml
 [dependencies]
-multi-codec = { version = "3.0", default-features = false, features = ["serde"] }
+multi-codec = { version = "4.0", default-features = false, features = ["multiformats", "serde"] }
 ```
 
-To use the sealed VBARE form, enable the `vbare` feature:
+To use serde over the sealed VBARE form, turn off the default features, which carry `multiformats`:
 
 ```toml
 [dependencies]
-multi-codec = { version = "3.0", features = ["vbare"] }
+multi-codec = { version = "4.0", default-features = false, features = ["std", "serde", "vbare"] }
+```
+
+The serde traits need exactly one wire form. A build with `serde` and neither or both of `multiformats` and `vbare` does not compile. Without `serde`, a build can carry both forms:
+
+```toml
+[dependencies]
+multi-codec = { version = "4.0", default-features = false, features = ["std", "multiformats", "vbare"] }
 ```
 
 MSRV: Rust 1.99 (Edition 2024).
@@ -135,7 +142,7 @@ assert!(remaining.is_empty());
 
 ### The VBARE Form
 
-The `vbare` feature gives the sealed VBARE wire through the `multi-codec-wire` crate. A sealed message is the schema version as a little-endian `u16` and then the BARE `uint` varint of the code:
+The `vbare` feature gives the sealed VBARE wire in `serde::vbare`. A sealed message is the schema version as a little-endian `u16` and then the BARE `uint` varint of the code:
 
 ```rust
 use multi_codec::Codec;
@@ -154,7 +161,7 @@ assert!(Codec::open(&[0x01]).is_err());
 # Ok::<(), multi_codec::Error>(())
 ```
 
-The two forms are additive: a build with the `multiformats` and `vbare` features has both forms, and the sealed bytes of a code are its varint bytes behind the header.
+A build without `serde` can carry both forms, and the sealed bytes of a code are its varint bytes behind the header. With `serde`, a build carries exactly one form.
 
 ### Working with Codes and Names
 
@@ -188,7 +195,7 @@ match Codec::try_from(-1i64) {
 
 ### Serde Integration
 
-With the `serde` feature on by default, `Codec` serializes as a string in human-readable formats (JSON, TOML). It serializes as varint bytes in binary formats (CBOR, bincode):
+With the `serde` feature on by default, `Codec` serializes as its name in human-readable formats (JSON, TOML). In binary formats (CBOR, postcard) it serializes as the bytes of the build's one wire form: the varint with `multiformats`, the sealed message with `vbare`. Deserialization accepts the name, the wire bytes, and the wire bytes written as a sequence:
 
 ```rust
 use multi_codec::Codec;
@@ -301,14 +308,20 @@ cargo run --example uvi -- -d ac02
 
 ## Testing
 
-The workspace runs unit, integration, property-based, security, schema-layout, cross-form, and doc-test suites:
+The crate runs unit, integration, property-based, security, schema-layout, cross-form, serde, and doc-test suites. The serde traits take one wire form, so the crate does not build with `--all-features`. Each feature set runs its own tests:
 
 ```bash
-# Run all tests of every workspace crate
-cargo test --workspace --all-features
+# The multiformats build: both serde passes of the varint form
+# (serde_multiformats_binary and serde_multiformats_readable)
+cargo test
 
-# Run the test suites of this crate
-cargo test --all-features
+# The vbare build: the serde pass of the sealed form (serde_vbare)
+cargo test --no-default-features --features std,serde,vbare
+
+# Both forms without serde: the cross-form tests
+cargo test --no-default-features --features std,multiformats,vbare --test cross_form_tests
+
+# Single suites of the multiformats build
 cargo test --test edge_case_tests
 cargo test --test error_tests
 cargo test --test integration_tests
@@ -326,12 +339,14 @@ Linting and formatting:
 
 ```bash
 cargo fmt --check
-cargo clippy --all-targets --all-features -- -D warnings
+cargo clippy --all-targets -- -D warnings
+cargo clippy --all-targets --no-default-features --features std,serde,vbare -- -D warnings
+cargo clippy --all-targets --no-default-features --features std,multiformats,vbare -- -D warnings
 ```
 
 ## Updating the Codec Table
 
-A build script generates the codec enum from `table.csv` at the crate root of the member, `crates/multi-codec`. The build script `build.rs` parses the CSV. It checks that all codes, names, and tags are unique. It emits `table_gen.rs` into Cargo's build output directory (`$OUT_DIR`), which `src/codec.rs` includes. Generating into `$OUT_DIR` keeps the crate source tree writable-agnostic so it also builds on read-only checkouts such as docs.rs.
+A build script generates the codec enum from `table.csv` at the crate root. The build script `build.rs` parses the CSV. It checks that all codes, names, and tags are unique. It emits `table_gen.rs` into Cargo's build output directory (`$OUT_DIR`), which `src/codec.rs` includes. Generating into `$OUT_DIR` keeps the crate source tree writable-agnostic so it also builds on read-only checkouts such as docs.rs.
 
 To update the table:
 
@@ -343,16 +358,18 @@ If the CSV has duplicate codes or names, the build fails. The error names the of
 
 ## Feature Flags
 
-The table above lists every feature. The two wire forms are additive:
+The table above lists every feature. The two wire forms are:
 
-- The `multiformats` varint form (default, with `serde`).
-- The `vbare` sealed form through `multi-codec-wire`.
+- The `multiformats` varint form in `serde::multiformats` (default, with `serde`).
+- The `vbare` sealed form in `serde::vbare`.
+
+The serde traits take exactly one of them. `serde` with neither or both is a compile error.
 
 ### Disabling Default Features
 
 ```toml
 [dependencies]
-multi-codec = { version = "3.0", default-features = false, features = ["multiformats"] }
+multi-codec = { version = "4.0", default-features = false, features = ["multiformats"] }
 ```
 
 ## Security
@@ -380,7 +397,7 @@ Contributions are welcome. Please check out [the issues](https://github.com/cryp
 - Run `cargo clippy -- -D warnings` to check for issues.
 - Add tests for new features.
 - Update documentation for API changes.
-- Run the full test suite: `cargo test --workspace --all-features`.
+- Run the test suite of each feature set (see [Testing](#testing)). The crate does not build with `--all-features`.
 
 ## License
 
