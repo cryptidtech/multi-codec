@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: MIT or Apache-2.0
 //! The versioned envelopes of the `codec` schema: one enum with one variant per schema version.
 
-use bytes::Bytes;
-use vbare::{DecodeError, DecodeErrorKind, EncodeError, Sink, Versioned, Wire};
+use ::vbare::{Bytes, DecodeError, DecodeErrorKind, EncodeError, Sink, Versioned, Wire};
 
-use crate::codec_v1;
+use super::codec_v1;
 
 /// The length of the little-endian version header of the sealed framing.
 const HEADER_LEN: usize = 2;

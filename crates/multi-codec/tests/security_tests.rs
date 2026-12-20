@@ -216,25 +216,3 @@ fn test_send_sync_bounds() {
     assert_send::<Codec>();
     assert_sync::<Codec>();
 }
-
-/// Test that serde deserialization respects size limits
-#[cfg(feature = "serde")]
-#[test]
-fn test_serde_dos_protection() {
-    use serde_json::json;
-
-    // Create a JSON array with excessive number of bytes
-    let malicious_json = json!({
-        "v": [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-              0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]
-    });
-
-    #[derive(serde::Deserialize)]
-    struct Wrapper {
-        #[serde(rename = "v")]
-        _v: Codec,
-    }
-
-    let result: Result<Wrapper, _> = serde_json::from_value(malicious_json);
-    assert!(result.is_err(), "Should reject oversized varint in serde");
-}

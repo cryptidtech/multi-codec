@@ -194,6 +194,13 @@ fn test_error_trait_impl() {
 
     let err = Error::invalid_name("test");
     let _: &dyn StdError = &err;
+}
+
+/// Test the transparent `Multitrait` error of the multiformats form
+#[cfg(feature = "multiformats")]
+#[test]
+fn test_multitrait_error_trait_impl() {
+    use std::error::Error as StdError;
 
     // Multitrait errors are transparent, so they are the source themselves
     let mt_err = multi_trait::Error::InsufficientData {

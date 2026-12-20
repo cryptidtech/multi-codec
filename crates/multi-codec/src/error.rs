@@ -38,6 +38,9 @@ pub enum Error {
     ///
     /// This error occurs when encoding or decoding operations from the
     /// bs-multitrait crate fail, typically due to malformed varint data.
+    ///
+    /// Present only with the `multiformats` feature.
+    #[cfg(feature = "multiformats")]
     #[error(transparent)]
     Multitrait(#[from] multi_trait::Error),
 
@@ -156,9 +159,9 @@ pub enum Error {
     /// nothing else. Bytes following the codec varint are rejected so that
     /// callers do not silently drop trailing data. To parse a codec from a
     /// stream that may contain trailing data, use
-    /// [`Codec::try_decode_from`](crate::Codec::try_decode_from) (the
-    /// [`TryDecodeFrom`](multi_trait::TryDecodeFrom) impl), which returns both
-    /// the codec and the remaining slice.
+    /// `Codec::try_decode_from` (the `TryDecodeFrom` impl of the
+    /// `multiformats` feature), which returns both the codec and the
+    /// remaining slice.
     ///
     /// # Context
     ///
@@ -197,7 +200,7 @@ pub enum Error {
     /// ```
     #[cfg(feature = "vbare")]
     #[error(transparent)]
-    Wire(#[from] multi_codec_wire::WireError),
+    Wire(#[from] crate::serde::vbare::WireError),
 }
 
 impl Error {
@@ -268,6 +271,7 @@ impl Error {
     #[must_use]
     pub const fn kind(&self) -> &str {
         match self {
+            #[cfg(feature = "multiformats")]
             Self::Multitrait(_) => "Multitrait",
             Self::InvalidName { .. } => "InvalidName",
             Self::InvalidValue { .. } => "InvalidValue",
@@ -295,6 +299,7 @@ impl Error {
     #[must_use]
     pub fn context(&self) -> String {
         match self {
+            #[cfg(feature = "multiformats")]
             Self::Multitrait(e) => format!("Multitrait error: {e}"),
             Self::InvalidName { name } => format!("Invalid name: '{name}'"),
             Self::InvalidValue { code } => format!("Invalid code: 0x{code:x} ({code})"),

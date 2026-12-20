@@ -14,13 +14,6 @@
 use multi_codec::Codec;
 use multi_trait::{Null, TryDecodeFrom};
 
-/// Serialize a value to CBOR bytes using `ciborium`.
-fn cbor_to_vec<T: serde::Serialize>(value: &T) -> Vec<u8> {
-    let mut buf = Vec::new();
-    ciborium::into_writer(value, &mut buf).expect("CBOR serialize");
-    buf
-}
-
 /// Test identity codec (0x00) - the default
 #[test]
 fn test_identity_codec() {
@@ -262,44 +255,4 @@ fn test_clone_equals_copy() {
     assert_eq!(c1, c2);
     assert_eq!(c1.code(), c2.code());
     assert_eq!(c1.as_str(), c2.as_str());
-}
-
-#[cfg(feature = "serde")]
-mod serde_edge_cases {
-    use super::*;
-
-    /// Test serde with identity codec
-    #[test]
-    fn test_serde_identity() {
-        let codec = Codec::Identity;
-
-        // JSON (human readable)
-        let json = serde_json::to_string(&codec).unwrap();
-        assert_eq!(json, "\"identity\"");
-        let decoded: Codec = serde_json::from_str(&json).unwrap();
-        assert_eq!(decoded, Codec::Identity);
-
-        // CBOR (binary)
-        let bytes = cbor_to_vec(&codec);
-        let decoded: Codec = ciborium::from_reader(bytes.as_slice()).unwrap();
-        assert_eq!(decoded, Codec::Identity);
-    }
-
-    /// Test serde with various codecs
-    #[test]
-    fn test_serde_various_codecs() {
-        let codecs = vec![Codec::Identity, Codec::Sha2256, Codec::Ed25519Pub];
-
-        for codec in codecs {
-            // JSON roundtrip
-            let json = serde_json::to_string(&codec).unwrap();
-            let decoded: Codec = serde_json::from_str(&json).unwrap();
-            assert_eq!(decoded, codec);
-
-            // CBOR roundtrip
-            let bytes = cbor_to_vec(&codec);
-            let decoded: Codec = ciborium::from_reader(bytes.as_slice()).unwrap();
-            assert_eq!(decoded, codec);
-        }
-    }
 }

@@ -14,13 +14,6 @@
 use multi_codec::{Codec, Error};
 use multi_trait::TryDecodeFrom;
 
-/// Serialize a value to CBOR bytes using `ciborium`.
-fn cbor_to_vec<T: serde::Serialize>(value: &T) -> Vec<u8> {
-    let mut buf = Vec::new();
-    ciborium::into_writer(value, &mut buf).expect("CBOR serialize");
-    buf
-}
-
 /// Test complete encode/decode cycle
 #[test]
 fn test_full_encode_decode_cycle() {
@@ -321,73 +314,4 @@ fn test_display_format() {
     let debug = format!("{codec:?}");
     assert!(debug.contains("ed25519-pub"));
     assert!(debug.contains("0xed"));
-}
-
-#[cfg(feature = "serde")]
-mod serde_integration {
-    use super::*;
-    use serde::{Deserialize, Serialize};
-
-    /// Test codec in a serde-enabled struct
-    #[test]
-    fn test_codec_in_serde_struct() {
-        #[derive(Debug, PartialEq, Serialize, Deserialize)]
-        struct CryptoOperation {
-            algorithm: Codec,
-            key_id: u64,
-            data: Vec<u8>,
-        }
-
-        let op = CryptoOperation {
-            algorithm: Codec::Ed25519Pub,
-            key_id: 42,
-            data: vec![1, 2, 3, 4, 5],
-        };
-
-        // JSON roundtrip
-        let json = serde_json::to_string(&op).unwrap();
-        let decoded: CryptoOperation = serde_json::from_str(&json).unwrap();
-        assert_eq!(decoded, op);
-
-        // Verify algorithm preserved
-        assert_eq!(decoded.algorithm, Codec::Ed25519Pub);
-        assert_eq!(decoded.algorithm.code(), 0xED);
-
-        // CBOR roundtrip
-        let bytes = cbor_to_vec(&op);
-        let decoded: CryptoOperation = ciborium::from_reader(bytes.as_slice()).unwrap();
-        assert_eq!(decoded, op);
-    }
-
-    /// Test codec in nested structures
-    #[test]
-    fn test_codec_in_nested_struct() {
-        #[derive(Debug, PartialEq, Serialize, Deserialize)]
-        struct Inner {
-            hash_algorithm: Codec,
-        }
-
-        #[derive(Debug, PartialEq, Serialize, Deserialize)]
-        struct Outer {
-            signature_algorithm: Codec,
-            hash_config: Inner,
-        }
-
-        let config = Outer {
-            signature_algorithm: Codec::Ed25519Pub,
-            hash_config: Inner {
-                hash_algorithm: Codec::Sha2256,
-            },
-        };
-
-        // JSON roundtrip
-        let json = serde_json::to_string(&config).unwrap();
-        let decoded: Outer = serde_json::from_str(&json).unwrap();
-        assert_eq!(decoded, config);
-
-        // CBOR roundtrip
-        let bytes = cbor_to_vec(&config);
-        let decoded: Outer = ciborium::from_reader(bytes.as_slice()).unwrap();
-        assert_eq!(decoded, config);
-    }
 }

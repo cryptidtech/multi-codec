@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT or Apache-2.0
-//! The errors of the wire crate.
+//! The error of the sealed VBARE form.
 
 use thiserror::Error;
 
@@ -12,9 +12,9 @@ use thiserror::Error;
 pub enum WireError {
     /// A sealed message does not decode.
     #[error("the sealed message does not decode: {0}")]
-    Decode(#[from] vbare::DecodeError),
+    Decode(#[from] ::vbare::DecodeError),
 
     /// A value does not encode under its schema version.
     #[error("the value does not encode: {0}")]
-    Encode(#[from] vbare::EncodeError),
+    Encode(#[from] ::vbare::EncodeError),
 }

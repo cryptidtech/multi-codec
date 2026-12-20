@@ -20,7 +20,8 @@
 //!
 //! - **570+ Codec Variants**: All standardized multicodec identifiers
 //! - **Type-Safe Conversions**: `TryFrom`/`Into` for all numeric types and strings
-//! - **Serde Support**: JSON and binary serialization (feature-gated)
+//! - **Serde Support**: JSON and binary serialization (feature-gated), over
+//!   the varint or the sealed VBARE wire form
 //! - **`no_std` Support**: Works in `no_std` environments with `alloc`
 //! - **Zero Unsafe Code**: Completely safe Rust implementation
 //! - **Thread-Safe**: All types are `Send + Sync`
@@ -46,24 +47,12 @@
 //! # Ok::<(), multi_codec::Error>(())
 //! ```
 //!
-//! ### Encoding and Decoding
+//! ### Wire Forms
 //!
-//! ```rust
-//! use multi_codec::Codec;
-//! use multi_trait::TryDecodeFrom;
-//!
-//! let codec = Codec::Sha2256;
-//!
-//! // Encode to varint bytes
-//! let bytes: Vec<u8> = codec.into();
-//! assert_eq!(bytes, vec![0x12]); // Sha2-256 encodes as single byte
-//!
-//! // Decode from bytes
-//! let (decoded, remaining) = Codec::try_decode_from(&bytes)?;
-//! assert_eq!(decoded, codec);
-//! assert!(remaining.is_empty());
-//! # Ok::<(), multi_codec::Error>(())
-//! ```
+//! The [`serde`] module holds the two wire forms, each behind its own
+//! feature: `serde::multiformats` (the unsigned varint, the default) and
+//! `serde::vbare` (the sealed VBARE message). See those modules for their
+//! examples.
 //!
 //! ### Working with Codes and Names
 //!
@@ -86,7 +75,12 @@
 //!
 //! ### Serde Integration
 //!
+//! `Codec` serializes as its name in human-readable formats, and as the bytes
+//! of the build's one wire form in binary formats.
+//!
 //! ```rust
+//! # #[cfg(feature = "serde")]
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
 //! use multi_codec::Codec;
 //! use serde::{Serialize, Deserialize};
 //!
@@ -108,7 +102,10 @@
 //! // Deserialize from JSON
 //! let deserialized: SignatureInfo = serde_json::from_str(&json)?;
 //! assert_eq!(deserialized, info);
-//! # Ok::<(), Box<dyn std::error::Error>>(())
+//! # Ok(())
+//! # }
+//! # #[cfg(not(feature = "serde"))]
+//! # fn main() {}
 //! ```
 //!
 //! ### Error Handling
@@ -195,7 +192,7 @@
 //!
 //! - **No unsafe code**: Completely safe Rust implementation
 //! - **Input validation**: All conversions validate input ranges
-//! - **`DoS` protection**: Size limits on deserialization (max 19 bytes)
+//! - **`DoS` protection**: Size limits on deserialization (19 bytes for the varint form, 12 for the sealed form)
 //! - **Integer overflow protection**: Negative value checks in signed conversions
 //! - **Error handling**: All errors return `Result` types, no panics on invalid input
 //! - **Thread safety**: All types are `Send + Sync` with no shared mutable state
@@ -211,24 +208,37 @@
 //! ## Feature Flags
 //!
 //! - **`std`** (default): Enables `std` support (pulls in `std`-gated features of dependencies)
-//! - **`serde`** (default): Enables serde serialization/deserialization support
+//! - **`multiformats`** (default): The unsigned varint wire form and the
+//!   `multi-trait` impls of `Codec`, in `serde::multiformats`
+//! - **`serde`** (default): The serde traits of `Codec`
+//! - **`vbare`**: The sealed VBARE wire form, in `serde::vbare`. Needs `std`.
+//!
+//! The serde traits need exactly one wire form. A build with `serde` and
+//! neither or both of `multiformats` and `vbare` does not compile. To use
+//! serde over the VBARE form, turn off the default features:
+//!
+//! ```toml
+//! [dependencies]
+//! multi-codec = { version = "4.0", default-features = false, features = ["std", "serde", "vbare"] }
+//! ```
 //!
 //! ### `no_std` Support
 //!
 //! This crate works in `no_std` environments with `alloc`. Disable the default
-//! features:
+//! features and pick the varint form:
 //!
 //! ```toml
 //! [dependencies]
-//! multi-codec = { version = "1.1", default-features = false }
+//! multi-codec = { version = "4.0", default-features = false, features = ["multiformats"] }
 //! ```
 //!
-//! This drops the `std` and `serde` features. To use serde under `no_std`,
-//! enable only the `serde` feature:
+//! A build with `default-features = false` and no other feature gives the
+//! `Codec` enum with its names and codes, and no wire form. To use serde
+//! under `no_std`, add the `serde` feature to `multiformats`:
 //!
 //! ```toml
 //! [dependencies]
-//! multi-codec = { version = "1.1", default-features = false, features = ["serde"] }
+//! multi-codec = { version = "4.0", default-features = false, features = ["multiformats", "serde"] }
 //! ```
 //!
 //! ## Common Patterns
@@ -246,32 +256,6 @@
 //! algorithms.insert(Codec::Blake3, "BLAKE3");
 //!
 //! assert_eq!(algorithms.get(&Codec::Sha2256), Some(&"SHA-256"));
-//! ```
-//!
-//! ### Sequential Codec Handling
-//!
-//! ```rust
-//! use multi_codec::Codec;
-//! use multi_trait::{TryDecodeFrom, EncodeIntoBuffer};
-//!
-//! // Encode multiple codecs sequentially
-//! let codecs = vec![Codec::Identity, Codec::Sha2256, Codec::Ed25519Pub];
-//!
-//! let mut buffer = Vec::new();
-//! for codec in &codecs {
-//!     let code: u64 = (*codec).into();
-//!     code.encode_into_buffer(&mut buffer);
-//! }
-//!
-//! // Decode them back
-//! let mut remaining = buffer.as_slice();
-//! for expected in &codecs {
-//!     let (code, rest) = u64::try_decode_from(remaining)?;
-//!     let decoded = Codec::try_from(code)?;
-//!     assert_eq!(decoded, *expected);
-//!     remaining = rest;
-//! }
-//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 //!
 //! ## Examples
@@ -306,40 +290,11 @@ pub mod codec;
 pub use codec::Codec;
 pub use codec::Tag;
 
-/// The sealed VBARE form of the code
-///
-/// Present only with the `vbare` feature. The two wire forms are additive: a
-/// build with the `multiformats` and `vbare` features has both forms.
-///
-/// ```
-/// use multi_codec::{
-///     vbare::{CodecVersioned, SCHEMA_VERSION, Versioned},
-///     Codec,
-/// };
-///
-/// let codec = Codec::try_from("sha2-512")?;
-///
-/// // A sealed message is the schema version as a little-endian `u16`, then
-/// // the BARE `uint` varint of the code
-/// assert_eq!(codec.seal(), vec![0x01, 0x00, 0x13]);
-/// assert_eq!(Codec::open(&codec.seal())?, codec);
-///
-/// // The envelope of the wire crate gives the same bytes
-/// assert_eq!(
-///     CodecVersioned::seal_to_vec(&u64::from(codec), SCHEMA_VERSION)?,
-///     codec.seal()
-/// );
-/// # Ok::<(), Box<dyn std::error::Error>>(())
-/// ```
-#[cfg(feature = "vbare")]
-pub mod vbare;
-
 /// Type-safe wrappers for codec identifiers
 pub mod types;
 pub use types::{CodecCode, CodecName};
 
-/// Serde serialization
-#[cfg(feature = "serde")]
+/// The wire forms and the serde traits of [`Codec`]
 pub mod serde;
 
 /// Commonly used items

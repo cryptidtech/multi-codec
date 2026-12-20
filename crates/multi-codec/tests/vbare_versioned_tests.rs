@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT or Apache-2.0
 //! The known-answer and rejection tests of the sealed VBARE form of a code.
 
-use bytes::Bytes;
-use multi_codec_wire::{CodecVersioned, Versioned, codec_v1};
+use multi_codec::serde::vbare::{CodecVersioned, Versioned, codec_v1};
+use vbare::Bytes;
 use vbare::DecodeErrorKind;
 
 #[test]

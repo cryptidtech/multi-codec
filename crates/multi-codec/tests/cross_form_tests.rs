@@ -2,6 +2,10 @@
 //! Cross-form tests: one build carries the varint multiformats form and the
 //! sealed VBARE form, and each form keeps its own bytes.
 //!
+//! This target needs the `multiformats` and `vbare` features. The two forms
+//! can share a build only without the `serde` feature, which takes exactly
+//! one wire form.
+//!
 //! The varint bytes of a code come from `Vec::from(codec)` (the
 //! `multiformats` form), and the sealed bytes from `codec.seal()` (the
 //! `vbare` form). The sealed bytes are the varint bytes behind the two-byte

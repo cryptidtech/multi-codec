@@ -5,12 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.1] - 2026-12-20
+## [4.0.0] - 2026-12-20
+
+### Changed
+
+- BREAKING. The `multi-codec-wire` crate is gone. Its code is back in `multi-codec`, and every wire form now lives in the `serde` module: `serde::multiformats` holds the unsigned varint form and `serde::vbare` holds the sealed VBARE form. The VBARE schemas moved to `crates/multi-codec/schemas/vbare`, and the build script of `multi-codec` compiles them when the `vbare` feature is on.
+- BREAKING. The `multi_codec::vbare` module moved to `multi_codec::serde::vbare`. It still carries `CodecVersioned`, `SCHEMA_VERSION`, `Versioned`, `WireError`, `codec_v1`, and the `generated` module. `Error::Wire` now wraps `multi_codec::serde::vbare::WireError`.
+- BREAKING. The serde traits of `Codec` take exactly one wire form. A build with `serde` and neither or both of `multiformats` and `vbare` is a compile error. In binary formats, `Codec` serializes as the bytes of that form: the varint with `multiformats`, the sealed message with `vbare`. Human-readable formats keep the codec name. To use serde over the VBARE form, turn off the default features: `default-features = false, features = ["std", "serde", "vbare"]`. Without `serde`, one build can still carry both forms.
+- BREAKING. The `serde` feature no longer implies `multiformats`.
+- BREAKING. Every `multi-trait` impl of `Codec` (`EncodeInto` through `From<Codec> for Vec<u8>`, `TryDecodeFrom`, and `Null`) lives in `serde::multiformats` and needs the `multiformats` feature. `multi-trait` is now an optional dependency, and `Error::Multitrait` exists only with `multiformats`. A build with `default-features = false` and no other feature still gives the `Codec` enum with its names and codes.
+- The `vbare` feature turns on `std`, because the `vbare` runtime needs it.
+- The `multi-codec-tests` crate is gone. Its cross-form tests run in `multi-codec` as `tests/cross_form_tests.rs`, in a build with `multiformats` and `vbare` and without `serde`.
+- The serde tests run as one pass per wire form: `tests/serde_multiformats_binary.rs` and `tests/serde_multiformats_readable.rs` in the multiformats build, and `tests/serde_vbare.rs` in the vbare build.
 
 ### Fixed
 
-- `Codec`'s `Deserialize` impl now works with non-self-describing binary formats such as `postcard`. It used to call `deserialize_any` for every format, which `postcard` rejects, so any struct that held a `Codec` failed to decode. Binary formats now get `deserialize_bytes`, which matches what `Serialize` writes. Human-readable formats keep `deserialize_any`, so JSON still accepts both the codec name (`"ed25519-pub"`) and the varint bytes as an array (`[237, 1]`).
+- `Codec`'s `Deserialize` impl now works with non-self-describing binary formats such as `postcard`. It used to call `deserialize_any` for every format, which `postcard` rejects, so any struct that held a `Codec` failed to decode. Binary formats now get `deserialize_bytes`, which matches what `Serialize` writes. Human-readable formats keep `deserialize_any`, so JSON still accepts both the codec name (`"ed25519-pub"`) and the wire bytes as an array (`[237, 1]`).
 - A binary format no longer accepts the codec name as a text string. `Serialize` never writes that form for binary formats. CBOR byte strings and arrays of bytes still decode.
+- The `codec_bench` benchmark declares the `serde` feature it uses.
+
+### CI
+
+- The crate no longer builds with `--all-features`. The MSRV check, lint, build, and test steps run once per valid feature set: the multiformats build (the default), the vbare build, and both forms without serde.
 
 ## [3.0.0] - 2026-12-20
 
@@ -252,7 +268,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Moved `CodecInfo` and `EncodingInfo` to the `multi-util` crate.
 - Cleaned up imports and exports.
 
-[3.0.1]: https://github.com/cryptidtech/multi-codec/compare/v3.0.0...v3.0.1
+[4.0.0]: https://github.com/cryptidtech/multi-codec/compare/v3.0.0...v4.0.0
 [2.0.0]: https://github.com/cryptidtech/multi-codec/compare/v1.6.0...v2.0.0
 [1.6.0]: https://github.com/cryptidtech/multi-codec/compare/v1.5.0...v1.6.0
 [1.1.0]: https://github.com/cryptidtech/multi-codec/compare/v1.0.5...v1.1.0

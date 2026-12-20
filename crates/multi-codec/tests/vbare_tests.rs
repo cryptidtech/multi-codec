@@ -39,7 +39,7 @@ fn three_octet_code_seals_as_the_known_answer() {
 
 #[test]
 fn seal_matches_the_versioned_envelope() {
-    use multi_codec::vbare::{CodecVersioned, SCHEMA_VERSION, Versioned};
+    use multi_codec::serde::vbare::{CodecVersioned, SCHEMA_VERSION, Versioned};
 
     const CODES: &[u64] = &[
         0x00, 0x01, 0x12, 0x13, 0x12_33, 0x53_4d, 0xd0_4018, 0xd0_4024,
@@ -54,7 +54,7 @@ fn seal_matches_the_versioned_envelope() {
 
 #[test]
 fn the_wire_type_is_the_code() {
-    use multi_codec::vbare::codec_v1;
+    use multi_codec::serde::vbare::codec_v1;
 
     // The wire type `codec_v1::Codec` is an alias of `u64`, so the existing
     // `From<Codec> for u64` is the conversion to the wire type and

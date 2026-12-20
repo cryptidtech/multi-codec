@@ -5,9 +5,11 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// The schemas directory of this crate.
+/// The VBARE schemas directory of this crate.
 fn schemas_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("schemas")
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("schemas")
+        .join("vbare")
 }
 
 /// The folders of the schemas directory, one entry per top-level type.
@@ -48,7 +50,7 @@ fn readme_documents_every_folder() {
         let heading = format!("## {name}");
         assert!(
             readme.contains(&heading),
-            "schemas/README.md has no `{heading}` section"
+            "schemas/vbare/README.md has no `{heading}` section"
         );
     }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "multi-codec"
-version = "3.0.1"
+version = "4.0.0"
 edition = "2024"
 rust-version = "1.99"
 authors = ["Benjamin Kampmann <ben@gnunicorn.org>", "Dave Grantham <dwg@linuxprogrammer.org>"]
@@ -8,22 +8,23 @@ description = "Implementation of the Multicodec specification"
 repository = "https://github.com/cryptidtech/multi-codec.git"
 readme = "../../README.md"
 license = "MIT OR Apache-2.0"
-keywords = ["multiformats", "multicodec", "serde", "no_std"]
+keywords = ["multiformats", "multicodec", "serde", "no_std", "vbare"]
 categories = ["encoding"]
 
 [features]
 default = ["std", "serde", "multiformats"]
-# Selects the varint wire form: `EncodeInto`, `TryDecodeFrom`, the byte
-# conversions, and their tests. `multi-trait` itself stays an unconditional
-# dependency because `Error::Multitrait` and the `Null` impl reference it
-# without the feature, and the `Error` variants must stay public.
-multiformats = []
-std = ["thiserror/std", "serde?/std", "multi-trait/std"]
-serde = ["dep:serde", "multiformats"]
-# Selects the sealed VBARE wire form: `Codec::seal` and `Codec::open` through
-# the `multi-codec-wire` crate. The two forms are additive: a build with the
-# `multiformats` and `vbare` features has both forms.
-vbare = ["dep:multi-codec-wire", "dep:vbare"]
+# The varint wire form: the `multi-trait` impls of `Codec` (`EncodeInto`,
+# `TryDecodeFrom`, `Null`), the byte conversions, and with `serde` the varint
+# bytes of the binary serde form. The code lives in `serde::multiformats`.
+multiformats = ["dep:multi-trait"]
+std = ["thiserror/std", "serde?/std", "multi-trait?/std"]
+# The serde traits of `Codec`. They need exactly one wire form: `serde` with
+# neither or both of `multiformats` and `vbare` is a compile error.
+serde = ["dep:serde"]
+# The sealed VBARE wire form: `Codec::seal`, `Codec::open`, the schemas of
+# `schemas/vbare`, and with `serde` the sealed bytes of the binary serde form.
+# The code lives in `serde::vbare`. The `vbare` runtime needs `std`.
+vbare = ["std", "dep:anyhow", "dep:vbare", "dep:vbare-compiler"]
 # Feature names required by the shared family CI workflow test step. No code
 # in this crate gates on these yet.
 deprecated = []
@@ -31,10 +32,10 @@ legacy_chacha20_fallback = []
 wasm = []
 
 [dependencies]
-multi-trait = { version = "1.1", default-features = false }
-thiserror = { version = "2.0", default-features = false }
+anyhow = { version = "1", optional = true }
+multi-trait = { version = "1.1", default-features = false, optional = true }
 serde = { version = "1.0", default-features = false, optional = true, features = ["serde_derive"] }
-multi-codec-wire = { path = "../multi-codec-wire", version = "0.1", optional = true }
+thiserror = { version = "2.0", default-features = false }
 vbare = { version = "0.2", optional = true }
 
 [dev-dependencies]
@@ -53,7 +54,7 @@ workspace = true
 name = "codec_bench"
 harness = false
 path = "benches/codec_bench.rs"
-required-features = ["multiformats"]
+required-features = ["multiformats", "serde"]
 
 [[example]]
 name = "uvi"
@@ -84,8 +85,38 @@ name = "vbare_tests"
 path = "tests/vbare_tests.rs"
 required-features = ["vbare"]
 
+[[test]]
+name = "vbare_versioned_tests"
+path = "tests/vbare_versioned_tests.rs"
+required-features = ["vbare"]
+
+[[test]]
+name = "vbare_schema_layout_tests"
+path = "tests/vbare_schema_layout_tests.rs"
+
+[[test]]
+name = "cross_form_tests"
+path = "tests/cross_form_tests.rs"
+required-features = ["multiformats", "vbare"]
+
+[[test]]
+name = "serde_multiformats_binary"
+path = "tests/serde_multiformats_binary.rs"
+required-features = ["serde", "multiformats"]
+
+[[test]]
+name = "serde_multiformats_readable"
+path = "tests/serde_multiformats_readable.rs"
+required-features = ["serde", "multiformats"]
+
+[[test]]
+name = "serde_vbare"
+path = "tests/serde_vbare.rs"
+required-features = ["serde", "vbare"]
+
 [build-dependencies]
 convert_case = "0.12"
 csv = "1.4"
 serde = { version = "1.0", features = ["serde_derive"] }
 serde_derive = "1.0"
+vbare-compiler = { version = "0.2", optional = true }

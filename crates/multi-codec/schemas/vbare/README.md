@@ -1,6 +1,6 @@
 # Schemas
 
-The VBARE schemas of `multi-codec-wire`.
+The VBARE schemas of `multi-codec`, compiled with the `vbare` feature. The Rust side lives in `src/serde/vbare`.
 
 The build script compiles each file `v<version>.bare` into one Rust module of `OUT_DIR`. The module of `codec/v1.bare` is `codec_v1`.
 

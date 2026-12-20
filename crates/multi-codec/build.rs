@@ -2,7 +2,8 @@
 //! Build script for multi-codec
 //!
 //! Generates the `Codec` enum, its conversions, and the `Tag` enum from the
-//! multicodec table CSV file.
+//! multicodec table CSV file. With the `vbare` feature it also compiles the
+//! BARE schemas of `schemas/vbare` into Rust modules in `OUT_DIR`.
 
 use convert_case::{Case, Converter};
 use serde_derive::Deserialize;
@@ -109,7 +110,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Flush to ensure all data is written
     f.flush()?;
 
+    #[cfg(feature = "vbare")]
+    compile_vbare_schemas()?;
+
     Ok(())
+}
+
+/// Compile the BARE schemas of `schemas/vbare` into the Rust modules in
+/// `OUT_DIR`, one module per schema folder and version.
+///
+/// `vbare_compiler::process_schemas` prints its own `cargo:rerun-if-changed`
+/// line for the schema directory, so this function adds none.
+#[cfg(feature = "vbare")]
+fn compile_vbare_schemas() -> Result<(), Box<dyn std::error::Error>> {
+    let schemas = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("schemas")
+        .join("vbare");
+    vbare_compiler::process_schemas(&schemas)
 }
 
 /// Emit the `Tag` enum with one variant per distinct tag column value, a

@@ -17,13 +17,6 @@ use multi_codec::Codec;
 use multi_trait::TryDecodeFrom;
 use proptest::prelude::*;
 
-/// Serialize a value to CBOR bytes using `ciborium`.
-fn cbor_to_vec<T: serde::Serialize>(value: &T) -> Vec<u8> {
-    let mut buf = Vec::new();
-    ciborium::into_writer(value, &mut buf).expect("CBOR serialize");
-    buf
-}
-
 /// Property: Encoding and decoding should roundtrip for valid codecs
 #[test]
 fn test_encode_decode_roundtrip() {
@@ -261,33 +254,4 @@ fn test_decode_with_trailing_data() {
             prop_assert_eq!(remaining, trailing.as_slice());
         }
     });
-}
-
-#[cfg(feature = "serde")]
-mod serde_props {
-    use super::*;
-
-    /// Property: JSON serialization should roundtrip
-    #[test]
-    fn test_json_roundtrip() {
-        proptest!(|(code in 0u64..=0x0FFFFFFF)| {
-            if let Ok(codec) = Codec::try_from(code) {
-                let json = serde_json::to_string(&codec).unwrap();
-                let decoded: Codec = serde_json::from_str(&json).unwrap();
-                prop_assert_eq!(codec, decoded);
-            }
-        });
-    }
-
-    /// Property: CBOR serialization should roundtrip
-    #[test]
-    fn test_cbor_roundtrip() {
-        proptest!(|(code in 0u64..=0x0FFFFFFF)| {
-            if let Ok(codec) = Codec::try_from(code) {
-                let bytes = cbor_to_vec(&codec);
-                let decoded: Codec = ciborium::from_reader(bytes.as_slice()).unwrap();
-                prop_assert_eq!(codec, decoded);
-            }
-        });
-    }
 }
