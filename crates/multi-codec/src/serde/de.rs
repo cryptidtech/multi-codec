@@ -92,8 +92,12 @@ impl<'de> Deserialize<'de> for Codec {
             }
         }
 
+        // Human-readable formats are self-describing, so `deserialize_any`
+        // accepts both the codec name and varint bytes written as a
+        // sequence. Binary formats can be non-self-describing (postcard),
+        // so they get the hinted call that matches what `Serialize` writes.
         if deserializer.is_human_readable() {
-            deserializer.deserialize_str(CodecVisitor)
+            deserializer.deserialize_any(CodecVisitor)
         } else {
             deserializer.deserialize_bytes(CodecVisitor)
         }

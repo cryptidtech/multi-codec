@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1] - 2026-12-20
+
+### Fixed
+
+- `Codec`'s `Deserialize` impl now works with non-self-describing binary formats such as `postcard`. It used to call `deserialize_any` for every format, which `postcard` rejects, so any struct that held a `Codec` failed to decode. Binary formats now get `deserialize_bytes`, which matches what `Serialize` writes. Human-readable formats keep `deserialize_any`, so JSON still accepts both the codec name (`"ed25519-pub"`) and the varint bytes as an array (`[237, 1]`).
+- A binary format no longer accepts the codec name as a text string. `Serialize` never writes that form for binary formats. CBOR byte strings and arrays of bytes still decode.
+
 ## [3.0.0] - 2026-12-20
 
 ### Changed
@@ -245,6 +252,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Moved `CodecInfo` and `EncodingInfo` to the `multi-util` crate.
 - Cleaned up imports and exports.
 
+[3.0.1]: https://github.com/cryptidtech/multi-codec/compare/v3.0.0...v3.0.1
 [2.0.0]: https://github.com/cryptidtech/multi-codec/compare/v1.6.0...v2.0.0
 [1.6.0]: https://github.com/cryptidtech/multi-codec/compare/v1.5.0...v1.6.0
 [1.1.0]: https://github.com/cryptidtech/multi-codec/compare/v1.0.5...v1.1.0

@@ -85,6 +85,14 @@ mod tests {
         assert_eq!(w1, w2);
     }
 
+    /// Human-readable formats still accept the varint bytes written as a
+    /// sequence, not only the codec name that `Serialize` writes.
+    #[test]
+    fn test_json_varint_sequence() {
+        let c: Codec = serde_json::from_str("[237, 1]").unwrap();
+        assert_eq!(c, Codec::Ed25519Pub);
+    }
+
     /// Minimal stand-in for a non-self-describing binary format such as
     /// `postcard`. Real non-self-describing deserializers reject
     /// `deserialize_any` (`postcard`'s own error message is "Serde
