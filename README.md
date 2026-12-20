@@ -15,6 +15,8 @@ Rust implementation of the [multicodec](https://github.com/multiformats/multicod
 
 Multicodec is a self-describing multiformat. It identifies protocols, encodings, cryptographic algorithms, and other systems. Each codec has a unique numeric identifier (code), a human-readable name, and a canonical string representation.
 
+The repository is a Cargo workspace. The crate lives in `crates/multi-codec`. The new wire crate `crates/multi-codec-wire` carries the schemas and the sealed, versioned form of the VBARE wire. The `multi-codec-tests` crate carries the cross-form tests.
+
 This crate provides the `Codec` enum with 570+ variants. The variants represent all standardized multicodec identifiers from the official specification. A build script generates the enum and its conversions from `table.csv`. The crate keeps `table.csv` in sync with the [official multicodec table](https://github.com/multiformats/multicodec/blob/master/table.csv).
 
 ## Table of Contents
@@ -24,6 +26,7 @@ This crate provides the `Codec` enum with 570+ variants. The variants represent 
 - [Usage](#usage)
   - [Basic Usage](#basic-usage)
   - [Encoding and Decoding](#encoding-and-decoding)
+  - [The VBARE Form](#the-vbare-form)
   - [Working with Codes and Names](#working-with-codes-and-names)
   - [Serde Integration](#serde-integration)
   - [Error Handling](#error-handling)
@@ -40,14 +43,22 @@ This crate provides the `Codec` enum with 570+ variants. The variants represent 
 
 ## Features
 
+| Feature | Default | Meaning |
+|---|---|---|
+| `multiformats` | on | The varint wire form: `EncodeInto`, `TryDecodeFrom`, and the byte conversions through `multi-trait`. |
+| `serde` | on | Serde serialization and deserialization. Implies `multiformats`. |
+| `std` | on | The standard library build. Turn it off for `no_std` with `alloc`. |
+| `vbare` | off | The sealed VBARE wire form through the `multi-codec-wire` crate: `Codec::seal` and `Codec::open`. |
+| `deprecated`, `legacy_chacha20_fallback`, `wasm` | off | Alias feature names that the shared family CI workflow turns on. No code gates on them. |
+
+Other properties:
+
 - 570+ codec variants. All standardized multicodec identifiers.
 - Type-safe conversions. `TryFrom` and `Into` for all numeric types and strings.
-- Serde support. JSON and binary serialization. The `serde` feature gates it.
 - `no_std` support. The crate works in `no_std` environments with `alloc`.
 - Zero unsafe code. `#![deny(unsafe_code)]` is set at the crate root.
 - Thread-safe. All types are `Send + Sync`.
 - Type-safe newtypes. `CodecCode` and `CodecName` wrappers.
-- Varint encoding. The crate encodes codecs as unsigned varints via `multi-trait`.
 
 ## Install
 
@@ -55,21 +66,30 @@ Add this to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-multi-codec = "1.1"
+multi-codec = "3.0"
 ```
 
-For `no_std` environments, disable `std` and `serde`:
+A default build carries the varint form and serde. For `no_std` environments, disable the default features and keep `multiformats`:
 
 ```toml
 [dependencies]
-multi-codec = { version = "1.1", default-features = false }
+multi-codec = { version = "3.0", default-features = false, features = ["multiformats"] }
 ```
+
+A build with `default-features = false` gives the `Codec` enum with its names and codes. The varint byte conversions need the `multiformats` feature. This is new in 3.0: `default-features = false` users must turn `multiformats` on.
 
 To use serde under `no_std`, enable only the `serde` feature:
 
 ```toml
 [dependencies]
-multi-codec = { version = "1.1", default-features = false, features = ["serde"] }
+multi-codec = { version = "3.0", default-features = false, features = ["serde"] }
+```
+
+To use the sealed VBARE form, enable the `vbare` feature:
+
+```toml
+[dependencies]
+multi-codec = { version = "3.0", features = ["vbare"] }
 ```
 
 MSRV: Rust 1.99 (Edition 2024).
@@ -94,7 +114,7 @@ assert_eq!(format!("{:?}", codec), "ed25519-pub (0xed)");
 
 ### Encoding and Decoding
 
-The crate encodes codecs as unsigned varints via the `multi-trait` crate:
+The `multiformats` form encodes codecs as unsigned varints via the `multi-trait` crate:
 
 ```rust
 use multi_codec::Codec;
@@ -112,6 +132,29 @@ assert_eq!(decoded, codec);
 assert!(remaining.is_empty());
 # Ok::<(), multi_codec::Error>(())
 ```
+
+### The VBARE Form
+
+The `vbare` feature gives the sealed VBARE wire through the `multi-codec-wire` crate. A sealed message is the schema version as a little-endian `u16` and then the BARE `uint` varint of the code:
+
+```rust
+use multi_codec::Codec;
+
+// Seal a codec
+let codec = Codec::Sha2512;
+assert_eq!(codec.seal(), vec![0x01, 0x00, 0x13]);
+
+// Open the sealed bytes again
+assert_eq!(Codec::open(&[0x01, 0x00, 0x13])?, codec);
+
+// The open rejects a truncated input, trailing bytes, a varint that
+// is not in its shortest form, a varint above 64 bits, an unknown
+// version, and an unknown code
+assert!(Codec::open(&[0x01]).is_err());
+# Ok::<(), multi_codec::Error>(())
+```
+
+The two forms are additive: a build with the `multiformats` and `vbare` features has both forms, and the sealed bytes of a code are its varint bytes behind the header.
 
 ### Working with Codes and Names
 
@@ -258,13 +301,14 @@ cargo run --example uvi -- -d ac02
 
 ## Testing
 
-The crate has 160 tests across unit, integration, property-based, security, and doc-test suites:
+The workspace runs unit, integration, property-based, security, schema-layout, cross-form, and doc-test suites:
 
 ```bash
-# Run all tests
-cargo test --all-features
+# Run all tests of every workspace crate
+cargo test --workspace --all-features
 
-# Run specific test suites
+# Run the test suites of this crate
+cargo test --all-features
 cargo test --test edge_case_tests
 cargo test --test error_tests
 cargo test --test integration_tests
@@ -287,7 +331,7 @@ cargo clippy --all-targets --all-features -- -D warnings
 
 ## Updating the Codec Table
 
-A build script generates the codec enum from `table.csv` at the crate root. The build script `build.rs` parses the CSV. It checks that all codes and names are unique. It emits `table_gen.rs` into Cargo's build output directory (`$OUT_DIR`), which `src/codec.rs` includes. Generating into `$OUT_DIR` keeps the crate source tree writable-agnostic so it also builds on read-only checkouts such as docs.rs.
+A build script generates the codec enum from `table.csv` at the crate root of the member, `crates/multi-codec`. The build script `build.rs` parses the CSV. It checks that all codes, names, and tags are unique. It emits `table_gen.rs` into Cargo's build output directory (`$OUT_DIR`), which `src/codec.rs` includes. Generating into `$OUT_DIR` keeps the crate source tree writable-agnostic so it also builds on read-only checkouts such as docs.rs.
 
 To update the table:
 
@@ -299,13 +343,16 @@ If the CSV has duplicate codes or names, the build fails. The error names the of
 
 ## Feature Flags
 
-- `serde` (default). Enables serde serialization and deserialization. When on, `Codec` implements `Serialize` and `Deserialize`. Strings are used in human-readable formats. Varint bytes are used in binary formats.
+The table above lists every feature. The two wire forms are additive:
+
+- The `multiformats` varint form (default, with `serde`).
+- The `vbare` sealed form through `multi-codec-wire`.
 
 ### Disabling Default Features
 
 ```toml
 [dependencies]
-multi-codec = { version = "1.1", default-features = false }
+multi-codec = { version = "3.0", default-features = false, features = ["multiformats"] }
 ```
 
 ## Security
@@ -333,7 +380,7 @@ Contributions are welcome. Please check out [the issues](https://github.com/cryp
 - Run `cargo clippy -- -D warnings` to check for issues.
 - Add tests for new features.
 - Update documentation for API changes.
-- Run the full test suite: `cargo test --all-features`.
+- Run the full test suite: `cargo test --workspace --all-features`.
 
 ## License
 

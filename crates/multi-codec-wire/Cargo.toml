@@ -1,0 +1,31 @@
+[package]
+name = "multi-codec-wire"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+authors = ["Benjamin Kampmann <ben@gnunicorn.org>", "Dave Grantham <dwg@linuxprogrammer.org>"]
+description = "The VBARE wire crate of multi-codec: the codec schema and the sealed, versioned form of a code"
+repository = "https://github.com/cryptidtech/multi-codec.git"
+readme = "../../README.md"
+license = "MIT OR Apache-2.0"
+keywords = ["multiformats", "multicodec", "vbare"]
+categories = ["encoding"]
+
+[features]
+# Feature names required by the shared family CI workflow test step. No code
+# in this crate gates on these yet.
+deprecated = []
+legacy_chacha20_fallback = []
+wasm = []
+
+[dependencies]
+anyhow = "1"
+vbare = "0.2"
+bytes = "1"
+thiserror = "2"
+
+[build-dependencies]
+vbare-compiler = "0.2"
+
+[lints]
+workspace = true

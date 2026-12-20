@@ -885,3 +885,19 @@ key-split-share,                key,            0xd0300c,       draft,      Gene
 multiproof-prover,              multiformat,    0xd04000,       draft,      Multiproof prover (unlock) script container
 multiproof-evidence,            multiformat,    0xd04001,       draft,      Multiproof self-describing evidence container
 multiproof-verifier,            multiformat,    0xd04002,       draft,      Multiproof verifier (lock) script container
+p256-mlkem768-pub,              key,            0x1233,         draft,      P-256-ML-KEM-768 hybrid KEM public key; FIPS 203 with ECDH P-256
+p384-mlkem1024-pub,             key,            0x1240,         draft,      P-384-ML-KEM-1024 hybrid KEM public key; FIPS 203 with ECDH P-384
+ml-dsa-87-pop,                  pop,            0xd04010,       draft,      ML-DSA (Dilithium) 87 proof-of-possession generator; FIPS 204
+slh-dsa-sha2-256s-pop,          pop,            0xd04011,       draft,      SLH-DSA SHA2-256s proof-of-possession generator; FIPS 205
+slh-dsa-sha2-256f-pop,          pop,            0xd04012,       draft,      SLH-DSA SHA2-256f proof-of-possession generator; FIPS 205
+slh-dsa-shake256s-pop,          pop,            0xd04013,       draft,      SLH-DSA SHAKE256s proof-of-possession generator; FIPS 205
+slh-dsa-shake256f-pop,          pop,            0xd04014,       draft,      SLH-DSA SHAKE256f proof-of-possession generator; FIPS 205
+xmss-sha2-10-256-pop,           pop,            0xd04015,       draft,      XMSS-SHA2_10_256 proof-of-possession generator; RFC 8391
+xmss-sha2-16-256-pop,           pop,            0xd04016,       draft,      XMSS-SHA2_16_256 proof-of-possession generator; RFC 8391
+xmss-sha2-20-256-pop,           pop,            0xd04017,       draft,      XMSS-SHA2_20_256 proof-of-possession generator; RFC 8391
+mock-kem-pop,                   pop,            0xd04018,       draft,      Mock key establishment proof-of-possession generator for development; it proves nothing
+mlkem-768,                      kem,            0xd04020,       draft,      ML-KEM 768 key establishment scheme; as specified by FIPS 203
+mlkem-1024,                     kem,            0xd04021,       draft,      ML-KEM 1024 key establishment scheme; as specified by FIPS 203
+x25519-mlkem768,                kem,            0xd04022,       draft,      X25519-ML-KEM-768 hybrid key establishment scheme; FIPS 203 with RFC 7748
+p256-mlkem768,                  kem,            0xd04023,       draft,      P-256-ML-KEM-768 hybrid key establishment scheme; FIPS 203 with NIST SP 800-56A
+p384-mlkem1024,                 kem,            0xd04024,       draft,      P-384-ML-KEM-1024 hybrid key establishment scheme; FIPS 203 with NIST SP 800-56A

@@ -5,7 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0] - 2026-12-20
+
+### Changed
+
+- BREAKING. The varint wire form is behind the `multiformats` feature. `EncodeInto`, `TryDecodeFrom`, `From<Codec> for Vec<u8>`, `TryFrom<&[u8]>`, and the prelude re-exports of `multi-trait` need `multiformats`. The feature is on by default, so a default build keeps the 2.0.0 wire bytes. A build with `default-features = false` gives the `Codec` enum with its names and codes, and must enable `multiformats` for the varint form. The `serde` feature implies `multiformats`.
+- BREAKING. The repository is a Cargo workspace. The crate lives in `crates/multi-codec`. The build script finds `table.csv` through `CARGO_MANIFEST_DIR`, so generated files keep writing into `$OUT_DIR`.
+
+### Added
+
+- Sixteen table rows for the tectonic algorithms. The hybrid encapsulation keys `p256-mlkem768-pub` (`0x1233`) and `p384-mlkem1024-pub` (`0x1240`, tag `key`). The key establishment algorithms `mlkem-768` (`0xd04020`), `mlkem-1024` (`0xd04021`), `x25519-mlkem768` (`0xd04022`), `p256-mlkem768` (`0xd04023`), and `p384-mlkem1024` (`0xd04024`, new tag `kem`). The proof-of-possession generators `ml-dsa-87-pop` (`0xd04010`), `slh-dsa-sha2-256s-pop` (`0xd04011`), `slh-dsa-sha2-256f-pop` (`0xd04012`), `slh-dsa-shake256s-pop` (`0xd04013`), `slh-dsa-shake256f-pop` (`0xd04014`), `xmss-sha2-10-256-pop` (`0xd04015`), `xmss-sha2-16-256-pop` (`0xd04016`), `xmss-sha2-20-256-pop` (`0xd04017`), and `mock-kem-pop` (`0xd04018`, new tag `pop`; it is a development generator and its description names no standard). The `Codec` enum now has 902 variants (up from 886).
+- The `Tag` enum, generated from the tag column of `table.csv`, and `Codec::tag()`. `Tag` has one variant per distinct table tag, carries `Display` and `name()`, and is `#[non_exhaustive]` so a future table update can add a tag.
+- The sealed VBARE form and the `multi-codec-wire` crate. The `vbare` feature turns on `Codec::seal`, `Codec::open`, and the generated `codec_v1` schema module. A sealed message is the schema version as a little-endian `u16` and then the BARE `uint` varint of the code. `Codec::open` rejects a truncated input, trailing bytes, a non-shortest varint, a varint above 64 bits, and an unknown version through the new `Error::Wire` variant, and an unknown code through `Error::InvalidValue`. Known answers: `sha2-512` seals as `01 00 13`, the two-octet `p256-mlkem768-pub` as `01 00 b3 24`, and the three-octet `sm3-256` as `01 00 cd a6 01`. The uint bytes of each table code equal its varint bytes behind the header.
+- The `multi-codec-tests` crate. It carries the cross-form tests of the varint and VBARE forms and is `publish = false`.
 
 ### Fixed
 
@@ -79,7 +91,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - This is a minor version bump. The `Codec` enum is `#[non_exhaustive]`, so new variants are additive and do not break downstream match expressions.
 - This sync unblocks Lamport and XMSS signature support in `multi-sig` (Phase 8) and `multi-key` (Phase 9) of the crate extraction plan.
 
-## [1.1.0] - 2026-07-29
+## [1.1.1] - 2026-08-04
+
+### Notes
+
+- The crate never published a `1.1.0`. The publish of the `TrailingData` changes below used version `1.1.1`, so the section records release `1.1.1`.
 
 ### Security
 
