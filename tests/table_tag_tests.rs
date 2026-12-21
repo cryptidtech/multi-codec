@@ -36,8 +36,9 @@ fn table_rows() -> Vec<(&'static str, &'static str, u64)> {
 
 #[test]
 fn table_row_count_matches_the_table() {
-    // 886 documented rows before this change, plus the 16 sigil rows.
-    assert_eq!(table_rows().len(), 902);
+    // 886 documented rows, the 16 sigil rows, and the 11 attribute payload
+    // and lock-binding rows.
+    assert_eq!(table_rows().len(), 913);
     // The first row stays the default so appended rows never change `Default`.
     assert_eq!(Codec::try_from("identity").ok(), Some(Codec::default()));
 }
@@ -96,6 +97,32 @@ fn new_sigil_rows_decode_from_their_code_and_name() {
         let codec = Codec::try_from(code).unwrap_or_else(|e| panic!("code 0x{code:x}: {e}"));
         assert_eq!(codec, Codec::try_from(name).expect("known name"));
         assert_eq!(codec.tag(), tag);
+    }
+}
+
+#[test]
+fn attribute_payload_rows_decode_from_their_code_and_name() {
+    // (name, code): the `serialization` rows for the attribute payload types
+    // of `multi-sig` and `multi-key` and for the lock binding of
+    // `provenance-log`.
+    const PAYLOAD_ROWS: &[(&str, u64)] = &[
+        ("threshold-metadata", 0xd0_4030),
+        ("threshold-meta-cipher", 0xd0_4031),
+        ("threshold-disclosure", 0xd0_4032),
+        ("bls12_381-sig-threshold-data", 0xd0_4033),
+        ("threshold-participant", 0xd0_4034),
+        ("threshold-participants", 0xd0_4035),
+        ("keysplit-scheme", 0xd0_4036),
+        ("keysplit-dual-payload", 0xd0_4037),
+        ("keysplit-share-payload", 0xd0_4038),
+        ("bls12_381-key-threshold-data", 0xd0_4039),
+        ("provenance-log-lock-binding", 0xd0_4040),
+    ];
+
+    for &(name, code) in PAYLOAD_ROWS {
+        let codec = Codec::try_from(code).unwrap_or_else(|e| panic!("code 0x{code:x}: {e}"));
+        assert_eq!(codec, Codec::try_from(name).expect("known name"));
+        assert_eq!(codec.tag(), Tag::Serialization);
     }
 }
 
