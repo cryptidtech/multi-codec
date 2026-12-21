@@ -901,3 +901,14 @@ mlkem-1024,                     kem,            0xd04021,       draft,      ML-K
 x25519-mlkem768,                kem,            0xd04022,       draft,      X25519-ML-KEM-768 hybrid key establishment scheme; FIPS 203 with RFC 7748
 p256-mlkem768,                  kem,            0xd04023,       draft,      P-256-ML-KEM-768 hybrid key establishment scheme; FIPS 203 with NIST SP 800-56A
 p384-mlkem1024,                 kem,            0xd04024,       draft,      P-384-ML-KEM-1024 hybrid key establishment scheme; FIPS 203 with NIST SP 800-56A
+threshold-metadata,             serialization,  0xd04030,       draft,      Threshold metadata attribute payload of multi-sig
+threshold-meta-cipher,          serialization,  0xd04031,       draft,      Encrypted threshold metadata attribute payload of multi-sig
+threshold-disclosure,           serialization,  0xd04032,       draft,      Threshold disclosure attribute payload of multi-sig
+bls12_381-sig-threshold-data,   serialization,  0xd04033,       draft,      BLS12-381 signature threshold data attribute payload of multi-sig
+threshold-participant,          serialization,  0xd04034,       draft,      Threshold participant attribute payload of multi-key
+threshold-participants,         serialization,  0xd04035,       draft,      Threshold participant map attribute payload of multi-key
+keysplit-scheme,                serialization,  0xd04036,       draft,      Key-split scheme attribute payload of multi-key
+keysplit-dual-payload,          serialization,  0xd04037,       draft,      Key-split dual payload attribute payload of multi-key
+keysplit-share-payload,         serialization,  0xd04038,       draft,      Key-split share payload attribute payload of multi-key
+bls12_381-key-threshold-data,   serialization,  0xd04039,       draft,      BLS12-381 key threshold data attribute payload of multi-key
+provenance-log-lock-binding,    serialization,  0xd04040,       draft,      Provenance log lock binding of a log entry

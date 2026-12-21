@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-20
+
+### Added
+
+- Eleven draft multicodec rows with the `serialization` tag for the attribute payload types of `multi-sig` and `multi-key` and for the lock binding of `provenance-log`: `threshold-metadata` 0xd04030, `threshold-meta-cipher` 0xd04031, `threshold-disclosure` 0xd04032, `bls12_381-sig-threshold-data` 0xd04033, `threshold-participant` 0xd04034, `threshold-participants` 0xd04035, `keysplit-scheme` 0xd04036, `keysplit-dual-payload` 0xd04037, `keysplit-share-payload` 0xd04038, `bls12_381-key-threshold-data` 0xd04039, and `provenance-log-lock-binding` 0xd04040.
+- The test `table_tag_tests.rs` pins each new code, name, and tag.
+
 ## [4.0.0] - 2026-12-20
 
 ### Changed
@@ -269,6 +276,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Moved `CodecInfo` and `EncodingInfo` to the `multi-util` crate.
 - Cleaned up imports and exports.
 
+[4.1.0]: https://github.com/cryptidtech/multi-codec/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/cryptidtech/multi-codec/compare/v3.0.0...v4.0.0
 [2.0.0]: https://github.com/cryptidtech/multi-codec/compare/v1.6.0...v2.0.0
 [1.6.0]: https://github.com/cryptidtech/multi-codec/compare/v1.5.0...v1.6.0
