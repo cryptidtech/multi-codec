@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.0] - 2026-12-22
+
+### Added
+
+- Ten draft multicodec rows for the Lamport and Lamport-Merkle keys and signatures over BLAKE3-512: `lamport-blake3-512-pub` 0x1a1f, `lamport-blake3-512-priv` 0x1a2f, `lamport-blake3-512-priv-share` 0x1a3f, `lamport-blake3-512-sig` 0x1a4f, `lamport-blake3-512-sig-share` 0x1a5f, `lamport-merkle-blake3-512-pub` 0x1a6f, `lamport-merkle-blake3-512-priv` 0x1a7f, `lamport-merkle-blake3-512-priv-share` 0x1a8f, `lamport-merkle-blake3-512-sig` 0x1a9f, and `lamport-merkle-blake3-512-sig-share` 0x1aaf. Each row sits after its BLAKE3-256 counterpart in `table.csv`.
+- The test `lamport_blake3_512_rows_decode_from_their_code_and_name` in `table_tag_tests.rs` pins each new code, name, and tag.
+
+### Fixed
+
+- The row-count pin of `each_table_code_seals_to_its_varint_bytes` in `tests/vbare_tests.rs` lagged the 4.1.0 rows at 902, so the both-forms build failed the test.
+
 ## [4.1.0] - 2026-12-20
 
 ### Added
