@@ -267,8 +267,8 @@ bls12_381-g2-priv-share,        key,            0x130f,         draft,      BLS1
 sm2-priv,                       key,            0x1310,         draft,      SM2 private key
 ed448-priv,                     key,            0x1311,         draft,      Ed448 private key
 x448-priv,                      key,            0x1312,         draft,      X448 private key
-mlkem-768-priv,                 key,            0x1314,         draft,      ML-KEM 768 public key; as specified by FIPS 203
-mlkem-1024-priv,                key,            0x1315,         draft,      ML-KEM 1024 public key; as specified by FIPS 203
+mlkem-768-priv,                 key,            0x1314,         draft,      ML-KEM 768 private key; as specified by FIPS 203
+mlkem-1024-priv,                key,            0x1315,         draft,      ML-KEM 1024 private key; as specified by FIPS 203
 jwk_jcs-priv,                   key,            0x1316,         draft,      JSON object containing only the required members of a JWK (RFC 7518 and RFC 7517) representing the private key. Serialisation based on JCS (RFC 8785)
 slh-dsa-sha2-128f-priv,         key,            0x1317,         draft,      SLH-DSA SHA2-128f private key; FIPS 205
 slh-dsa-sha2-128s-priv,         key,            0x131d,         draft,      SLH-DSA SHA2-128s private key; FIPS 205
