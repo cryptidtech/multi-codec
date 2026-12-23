@@ -5,6 +5,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.2.1] - 2026-12-23
+
+### Fixed
+
+- The descriptions of the two private-key rows `mlkem-768-priv` 0x1314 and `mlkem-1024-priv` 0x1315 said "public key"; they now say "private key", like every other `*-priv` row of `table.csv`. The codes, names, and statuses of the rows did not change.
+
 ## [4.2.0] - 2026-12-22
 
 ### Added
