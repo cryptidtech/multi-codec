@@ -360,30 +360,35 @@ lamport-sha2-256-pub,           key,            0x1a19,         draft,      Lamp
 lamport-blake2b-512-pub,        key,            0x1a1a,         draft,      Lamport public key based on BLAKE2b-512
 lamport-blake2s-256-pub,        key,            0x1a1b,         draft,      Lamport public key based on BLAKE2s-256
 lamport-blake3-256-pub,         key,            0x1a1c,         draft,      Lamport public key based on BLAKE3-256
+lamport-blake3-512-pub,         key,            0x1a1f,         draft,      Lamport public key based on BLAKE3-512
 lamport-sha2-512-priv,          key,            0x1a27,         draft,      Lamport private key based on SHA2-512
 lamport-sha2-384-priv,          key,            0x1a28,         draft,      Lamport private key based on SHA2-384
 lamport-sha2-256-priv,          key,            0x1a29,         draft,      Lamport private key based on SHA2-256
 lamport-blake2b-512-priv,       key,            0x1a2a,         draft,      Lamport private key based on BLAKE2b-512
 lamport-blake2s-256-priv,       key,            0x1a2b,         draft,      Lamport private key based on BLAKE2s-256
 lamport-blake3-256-priv,        key,            0x1a2c,         draft,      Lamport private key based on BLAKE3-256
+lamport-blake3-512-priv,        key,            0x1a2f,         draft,      Lamport private key based on BLAKE3-512
 lamport-sha2-512-priv-share,    key,            0x1a37,         draft,      Lamport private key share based on SHA2-512 and split with Shamir gf256
 lamport-sha2-384-priv-share,    key,            0x1a38,         draft,      Lamport private key share based on SHA2-384 and split with Shamir gf256
 lamport-sha2-256-priv-share,    key,            0x1a39,         draft,      Lamport private key share based on SHA2-256 and split with Shamir gf256
 lamport-blake2b-512-priv-share, key,            0x1a3a,         draft,      Lamport private key share based on BLAKE2b-512 and split with Shamir gf256
 lamport-blake2s-256-priv-share, key,            0x1a3b,         draft,      Lamport private key share based on BLAKE2s-256 and split with Shamir gf256
 lamport-blake3-256-priv-share,  key,            0x1a3c,         draft,      Lamport private key share based on BLAKE3-256 and split with Shamir gf256
+lamport-blake3-512-priv-share,  key,            0x1a3f,         draft,      Lamport private key share based on BLAKE3-512 and split with Shamir gf256
 lamport-sha2-512-sig,           multisig,       0x1a47,         draft,      Lamport signature based on SHA2-512
 lamport-sha2-384-sig,           multisig,       0x1a48,         draft,      Lamport signature based on SHA2-384
 lamport-sha2-256-sig,           multisig,       0x1a49,         draft,      Lamport signature based on SHA2-256
 lamport-blake2b-512-sig,        multisig,       0x1a4a,         draft,      Lamport signature based on BLAKE2b-512
 lamport-blake2s-256-sig,        multisig,       0x1a4b,         draft,      Lamport signature based on BLAKE2s-256
 lamport-blake3-256-sig,         multisig,       0x1a4c,         draft,      Lamport signature based on BLAKE3-256
+lamport-blake3-512-sig,         multisig,       0x1a4f,         draft,      Lamport signature based on BLAKE3-512
 lamport-sha2-512-sig-share,     multisig,       0x1a57,         draft,      Lamport signature share based on SHA2-512 and split with Shamir gf256
 lamport-sha2-384-sig-share,     multisig,       0x1a58,         draft,      Lamport signature share based on SHA2-384 and split with Shamir gf256
 lamport-sha2-256-sig-share,     multisig,       0x1a59,         draft,      Lamport signature share based on SHA2-256 and split with Shamir gf256
 lamport-blake2b-512-sig-share,  multisig,       0x1a5a,         draft,      Lamport signature share based on BLAKE2b-512 and split with Shamir gf256
 lamport-blake2s-256-sig-share,  multisig,       0x1a5b,         draft,      Lamport signature share based on BLAKE2s-256 and split with Shamir gf256
 lamport-blake3-256-sig-share,   multisig,       0x1a5c,         draft,      Lamport signature share based on BLAKE3-256 and split with Shamir gf256
+lamport-blake3-512-sig-share,   multisig,       0x1a5f,         draft,      Lamport signature share based on BLAKE3-512 and split with Shamir gf256
 lamport-shake-128-pub,          key,            0x1a1d,         draft,      Lamport public key based on SHAKE128 (512-bit XOF output)
 lamport-shake-256-pub,          key,            0x1a1e,         draft,      Lamport public key based on SHAKE256 (512-bit XOF output)
 lamport-shake-128-priv,         key,            0x1a2d,         draft,      Lamport private key based on SHAKE128 (512-bit XOF output)
@@ -403,6 +408,7 @@ lamport-merkle-sha2-256-pub,    key,            0x1a69,         draft,      Lamp
 lamport-merkle-blake2b-512-pub, key,            0x1a6a,         draft,      LamportMerkle public key based on BLAKE2b-512
 lamport-merkle-blake2s-256-pub, key,            0x1a6b,         draft,      LamportMerkle public key based on BLAKE2s-256
 lamport-merkle-blake3-256-pub,  key,            0x1a6c,         draft,      LamportMerkle public key based on BLAKE3-256
+lamport-merkle-blake3-512-pub,  key,            0x1a6f,         draft,      LamportMerkle public key based on BLAKE3-512
 lamport-merkle-shake-128-pub,   key,            0x1a6d,         draft,      LamportMerkle public key based on SHAKE128
 lamport-merkle-shake-256-pub,   key,            0x1a6e,         draft,      LamportMerkle public key based on SHAKE256
 lamport-merkle-sha3-512-priv,   key,            0x1a74,         draft,      LamportMerkle private key based on SHA3-512
@@ -414,6 +420,7 @@ lamport-merkle-sha2-256-priv,   key,            0x1a79,         draft,      Lamp
 lamport-merkle-blake2b-512-priv, key,            0x1a7a,         draft,      LamportMerkle private key based on BLAKE2b-512
 lamport-merkle-blake2s-256-priv, key,            0x1a7b,         draft,      LamportMerkle private key based on BLAKE2s-256
 lamport-merkle-blake3-256-priv, key,            0x1a7c,         draft,      LamportMerkle private key based on BLAKE3-256
+lamport-merkle-blake3-512-priv, key,            0x1a7f,         draft,      LamportMerkle private key based on BLAKE3-512
 lamport-merkle-shake-128-priv,  key,            0x1a7d,         draft,      LamportMerkle private key based on SHAKE128
 lamport-merkle-shake-256-priv,  key,            0x1a7e,         draft,      LamportMerkle private key based on SHAKE256
 lamport-merkle-sha3-512-priv-share, key,            0x1a84,         draft,      LamportMerkle private key share based on SHA3-512 and split with Shamir gf256
@@ -425,6 +432,7 @@ lamport-merkle-sha2-256-priv-share, key,            0x1a89,         draft,      
 lamport-merkle-blake2b-512-priv-share, key,            0x1a8a,         draft,      LamportMerkle private key share based on BLAKE2b-512 and split with Shamir gf256
 lamport-merkle-blake2s-256-priv-share, key,            0x1a8b,         draft,      LamportMerkle private key share based on BLAKE2s-256 and split with Shamir gf256
 lamport-merkle-blake3-256-priv-share, key,            0x1a8c,         draft,      LamportMerkle private key share based on BLAKE3-256 and split with Shamir gf256
+lamport-merkle-blake3-512-priv-share, key,            0x1a8f,         draft,      LamportMerkle private key share based on BLAKE3-512 and split with Shamir gf256
 lamport-merkle-shake-128-priv-share, key,            0x1a8d,         draft,      LamportMerkle private key share based on SHAKE128 and split with Shamir gf256
 lamport-merkle-shake-256-priv-share, key,            0x1a8e,         draft,      LamportMerkle private key share based on SHAKE256 and split with Shamir gf256
 lamport-merkle-sha3-512-sig,    multisig,       0x1a94,         draft,      LamportMerkle signature based on SHA3-512
@@ -436,6 +444,7 @@ lamport-merkle-sha2-256-sig,    multisig,       0x1a99,         draft,      Lamp
 lamport-merkle-blake2b-512-sig, multisig,       0x1a9a,         draft,      LamportMerkle signature based on BLAKE2b-512
 lamport-merkle-blake2s-256-sig, multisig,       0x1a9b,         draft,      LamportMerkle signature based on BLAKE2s-256
 lamport-merkle-blake3-256-sig,  multisig,       0x1a9c,         draft,      LamportMerkle signature based on BLAKE3-256
+lamport-merkle-blake3-512-sig,  multisig,       0x1a9f,         draft,      LamportMerkle signature based on BLAKE3-512
 lamport-merkle-shake-128-sig,   multisig,       0x1a9d,         draft,      LamportMerkle signature based on SHAKE128
 lamport-merkle-shake-256-sig,   multisig,       0x1a9e,         draft,      LamportMerkle signature based on SHAKE256
 lamport-merkle-sha3-512-sig-share, multisig,       0x1aa4,         draft,      LamportMerkle signature share based on SHA3-512 and split with Shamir gf256
@@ -447,6 +456,7 @@ lamport-merkle-sha2-256-sig-share, multisig,       0x1aa9,         draft,      L
 lamport-merkle-blake2b-512-sig-share, multisig,       0x1aaa,         draft,      LamportMerkle signature share based on BLAKE2b-512 and split with Shamir gf256
 lamport-merkle-blake2s-256-sig-share, multisig,       0x1aab,         draft,      LamportMerkle signature share based on BLAKE2s-256 and split with Shamir gf256
 lamport-merkle-blake3-256-sig-share, multisig,       0x1aac,         draft,      LamportMerkle signature share based on BLAKE3-256 and split with Shamir gf256
+lamport-merkle-blake3-512-sig-share, multisig,       0x1aaf,         draft,      LamportMerkle signature share based on BLAKE3-512 and split with Shamir gf256
 lamport-merkle-shake-128-sig-share, multisig,       0x1aad,         draft,      LamportMerkle signature share based on SHAKE128 and split with Shamir gf256
 lamport-merkle-shake-256-sig-share, multisig,       0x1aae,         draft,      LamportMerkle signature share based on SHAKE256 and split with Shamir gf256
 kangarootwelve,                 multihash,      0x1d01,         draft,      KangarooTwelve is an extendable-output hash function based on Keccak-p

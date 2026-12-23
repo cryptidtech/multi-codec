@@ -150,5 +150,5 @@ fn each_table_code_seals_to_its_varint_bytes() {
         assert_eq!(Codec::open(&sealed).ok(), Some(codec), "open of {name}");
         checked += 1;
     }
-    assert_eq!(checked, 902);
+    assert_eq!(checked, 923);
 }

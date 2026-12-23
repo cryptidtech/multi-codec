@@ -36,9 +36,9 @@ fn table_rows() -> Vec<(&'static str, &'static str, u64)> {
 
 #[test]
 fn table_row_count_matches_the_table() {
-    // 886 documented rows, the 16 sigil rows, and the 11 attribute payload
+    // 896 documented rows, the 16 sigil rows, and the 11 attribute payload
     // and lock-binding rows.
-    assert_eq!(table_rows().len(), 913);
+    assert_eq!(table_rows().len(), 923);
     // The first row stays the default so appended rows never change `Default`.
     assert_eq!(Codec::try_from("identity").ok(), Some(Codec::default()));
 }
@@ -123,6 +123,35 @@ fn attribute_payload_rows_decode_from_their_code_and_name() {
         let codec = Codec::try_from(code).unwrap_or_else(|e| panic!("code 0x{code:x}: {e}"));
         assert_eq!(codec, Codec::try_from(name).expect("known name"));
         assert_eq!(codec.tag(), Tag::Serialization);
+    }
+}
+
+#[test]
+fn lamport_blake3_512_rows_decode_from_their_code_and_name() {
+    // (name, code, tag): the Lamport and Lamport-Merkle keys and signatures
+    // over BLAKE3-512. Lamport² is a Lamport-Merkle key of depth 1, so
+    // genesis and recovery sign with these rows.
+    const BLAKE3_512_ROWS: &[(&str, u64, Tag)] = &[
+        ("lamport-blake3-512-pub", 0x1a_1f, Tag::Key),
+        ("lamport-blake3-512-priv", 0x1a_2f, Tag::Key),
+        ("lamport-blake3-512-priv-share", 0x1a_3f, Tag::Key),
+        ("lamport-blake3-512-sig", 0x1a_4f, Tag::Multisig),
+        ("lamport-blake3-512-sig-share", 0x1a_5f, Tag::Multisig),
+        ("lamport-merkle-blake3-512-pub", 0x1a_6f, Tag::Key),
+        ("lamport-merkle-blake3-512-priv", 0x1a_7f, Tag::Key),
+        ("lamport-merkle-blake3-512-priv-share", 0x1a_8f, Tag::Key),
+        ("lamport-merkle-blake3-512-sig", 0x1a_9f, Tag::Multisig),
+        (
+            "lamport-merkle-blake3-512-sig-share",
+            0x1a_af,
+            Tag::Multisig,
+        ),
+    ];
+
+    for &(name, code, tag) in BLAKE3_512_ROWS {
+        let codec = Codec::try_from(code).unwrap_or_else(|e| panic!("code 0x{code:x}: {e}"));
+        assert_eq!(codec, Codec::try_from(name).expect("known name"));
+        assert_eq!(codec.tag(), tag);
     }
 }
 
