@@ -5,6 +5,43 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0] - 2026-12-24
+
+### Security
+
+No multi-codec behavior changed in this release except through the
+`multi-trait` 2.0.0 migration. The sealed VBARE envelope, the serde
+forms, the codec table, and the varint wire form are unchanged.
+
+- The `multi-trait` dependency moved from 1.1 to 2.0.0. multi-trait 2
+  carries MT-01 (the bool wire rule accepts only the canonical 0 and 1)
+  and XC-03 (the varuint 9-octet maximum is enforced on every decode
+  path) from the Tier 0 release. For this crate the varint cap
+  tightens the accepted inputs of `Codec` varint parses; the codec
+  table itself is unchanged.
+- XC-01: every CI job on the self-hosted runners now carries the
+  fork-PR guard, so a forked pull request never executes code on the
+  self-hosted pool.
+- XC-02: every workflow runs under a top-level
+  `permissions: contents: read`, every `uses:` is pinned to a full
+  commit SHA, and Dependabot watches the `github-actions` ecosystem so
+  the pins stay current.
+- XC-04, XC-10: CI installs `cargo-audit --locked --version 0.23.0`
+  instead of the first cached binary it finds, and the new committed
+  `deny.toml` gates the lock file on every run
+  (`cargo deny check advisories bans sources`). The lock file stands
+  clean: no yanked pin, no open advisory.
+- XC-07: the audit runs on a weekly schedule even with no pushes
+  (`.github/workflows/audit.yml`) instead of only after builds.
+- XC-06: the new `fuzz/` crate carries the `codec_try_from`
+  (`TryFrom<&[u8]>`) and `codec_open` (the sealed VBARE envelope)
+  targets, linted and smoked on the CI schedule
+  (`.github/workflows/fuzz.yml`, 60 s per target on the macOS runner)
+  instead of relying on the local fuzz sessions alone.
+- XC-05: `SECURITY.md` dropped the false `ensure_no_std` CI claim and
+  the stale `version = "1.1"` dependency examples; the supported
+  versions are now 5.0.x.
+
 ## [4.2.1] - 2026-12-23
 
 ### Fixed

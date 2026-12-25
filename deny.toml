@@ -1,0 +1,30 @@
+# cargo-deny configuration for the advisory, ban, and source gates that
+# .github/workflows/audit.yml runs (`cargo deny check advisories bans
+# sources`).
+#
+# Supply-chain note (plan 0005 XC-04): the dev-only serde_json chain via
+# criterion carried RUSTSEC-2026-0649, RUSTSEC-2026-0650, and
+# RUSTSEC-2026-0659 until the lock update moved serde_json to 1.0.157.
+# The same update cleared the yanked pin-project-lite 0.2.18 and
+# serde/serde_core/serde_derive 1.0.229 pins. No advisory or yank is
+# currently allowed; keep this list empty and pin fixes before release.
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = []
+
+[bans]
+# Duplicated transitive versions are tolerated for now (dev-dependency
+# chains such as criterion and proptest pull overlapping releases) so a
+# warning documents them instead of failing builds.
+multiple-versions = "warn"
+deny = []
+skip = []
+skip-tree = []
+
+[sources]
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
+unknown-registry = "deny"
+unknown-git = "deny"

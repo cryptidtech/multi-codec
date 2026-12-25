@@ -1,0 +1,42 @@
+[package]
+name = "multi-codec-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+rust-version = "1.99"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.multi-codec]
+path = ".."
+default-features = false
+# Both wire forms without serde: serde needs exactly one wire form, the
+# varint target needs `multiformats`, and the sealed-envelope target needs
+# `vbare`.
+features = ["std", "multiformats", "vbare"]
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+cargo = { level = "warn", priority = -1 }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[[bin]]
+name = "codec_try_from"
+path = "fuzz_targets/codec_try_from.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "codec_open"
+path = "fuzz_targets/codec_open.rs"
+test = false
+doc = false
+bench = false
