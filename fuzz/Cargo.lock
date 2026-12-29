@@ -163,9 +163,9 @@ dependencies = [
 
 [[package]]
 name = "multi-trait"
-version = "2.0.0"
+version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "93a0052deb1cc49d4c2ae89056e44f32efee5de02a38d416a5a22551bcbabc27"
+checksum = "30142f6ea986329b3f9b2b4ab13f3ac3e4246724fab252030faf653536fa68fb"
 dependencies = [
  "thiserror",
  "unsigned-varint",
