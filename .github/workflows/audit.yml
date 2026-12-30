@@ -40,5 +40,6 @@ jobs:
           command -v cargo-deny >/dev/null 2>&1 || cargo install cargo-deny --locked --version 0.22.3
 
       # XC-10: `deny.toml` is committed next to this workflow.
+      # XC-16: the licenses gate rides the scheduled deny run.
       - name: Run cargo deny
-        run: cargo deny check advisories bans sources
+        run: cargo deny check advisories bans licenses sources
