@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.1] - 2026-12-30
+
+### Security
+
+- X4: the CI toolchains are pinned explicitly. The MSRV job states
+  `toolchain: 1.99.1` on the action snapshot, runs `cargo +1.99.1
+  check`, and prints `rustc +1.99.1 --version`; the fuzz job states
+  `toolchain: nightly`.
+- XC-16: the audit workflow adds the license gate, running `cargo deny
+  check advisories bans licenses sources` on the weekly cron.
+- XC-15: the manifest lints forbid `unsafe` code
+  (`unsafe_code = "forbid"`).
+- XC-11: SECURITY.md documents the CI trust model: the self-hosted
+  runners execute code from branches of this repository, forked pull
+  requests do not run, and the maintainers accept this risk.
+
 ## [5.0.0] - 2026-12-24
 
 ### Security

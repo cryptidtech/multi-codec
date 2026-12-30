@@ -477,7 +477,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "multi-codec"
-version = "5.0.0"
+version = "5.0.1"
 dependencies = [
  "anyhow",
  "ciborium",
@@ -499,9 +499,9 @@ dependencies = [
 
 [[package]]
 name = "multi-trait"
-version = "2.0.1"
+version = "2.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "30142f6ea986329b3f9b2b4ab13f3ac3e4246724fab252030faf653536fa68fb"
+checksum = "f74b2167658a77b23652f28f6dab7038a4ab0248fac77b3327f1515593d9a9cb"
 dependencies = [
  "thiserror",
  "unsigned-varint",
