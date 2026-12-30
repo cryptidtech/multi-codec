@@ -31,7 +31,7 @@ The `std` feature is on by default. It enables `thiserror/std`, `serde/std`, and
 
 ## Memory Safety
 
-- No unsafe code. `#![deny(unsafe_code)]` is set at the crate root. `[lints.rust] unsafe_code = "deny"` in `Cargo.toml` enforces it too.
+- No unsafe code. `[lints.rust] unsafe_code = "forbid"` in `Cargo.toml` forbids unsafe code at the crate root. A crate-local `allow(unsafe_code)` does not compile (E0453).
 - Input validation. All conversions check input ranges. Negative signed integers return `Error::NegativeValue`.
 - DoS protection. Deserialization rejects varint input longer than 9 octets for the `u64` codec codes; only `u128` accepts up to 19 octets. Oversized input returns `Err`. It does not allocate or panic.
 - Trailing-data rejection. `TryFrom<&[u8]>` rejects bytes left after the codec varint. It returns `Error::TrailingData`. This prevents silent data loss when a caller expects the full buffer. To parse a stream with trailing data, use `Codec::try_decode_from`. It returns the codec and the remaining slice.
