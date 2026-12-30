@@ -56,7 +56,7 @@ Other properties:
 - 570+ codec variants. All standardized multicodec identifiers.
 - Type-safe conversions. `TryFrom` and `Into` for all numeric types and strings.
 - `no_std` support. The crate works in `no_std` environments with `alloc`.
-- Zero unsafe code. `#![deny(unsafe_code)]` is set at the crate root.
+- Zero unsafe code. `[lints.rust] unsafe_code = "forbid"` in `Cargo.toml` forbids it at the crate root.
 - Thread-safe. All types are `Send + Sync`.
 - Type-safe newtypes. `CodecCode` and `CodecName` wrappers.
 
@@ -374,7 +374,7 @@ multi-codec = { version = "4.0", default-features = false, features = ["multifor
 
 ## Security
 
-- `#![deny(unsafe_code)]` is set at the crate root.
+- `[lints.rust] unsafe_code = "forbid"` in `Cargo.toml` forbids unsafe code at the crate root.
 - All conversions check input ranges. Negative signed integers are rejected.
 - Deserialization rejects varint input longer than 19 bytes. This protects against DoS.
 - `TryFrom<&[u8]>` rejects trailing bytes after the codec varint. It returns `Error::TrailingData`. This prevents silent data loss. Use `Codec::try_decode_from` to parse from a stream with trailing data.
